@@ -4,7 +4,12 @@ namespace App\Models;
 
 use App\Enums\BookingStatus;
 use App\Enums\BookingType;
+use Carbon\CarbonInterface;
+use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -23,6 +28,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Booking extends Model
 {
+    /** @use HasFactory<BookingFactory> */
+    use HasFactory;
+
     /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
@@ -41,9 +49,27 @@ class Booking extends Model
         return $this->belongsTo(Driver::class);
     }
 
+    /**
+     * Bookings that keep their vehicle and driver busy at some moment between
+     * the two times. One may start in the minute another ends.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function occupying(Builder $query, CarbonInterface $start, CarbonInterface $end): void
+    {
+        $query->whereNot('status', BookingStatus::Cancelled)
+            ->where('start_date', '<', $end)
+            ->where('end_date', '>', $start);
+    }
+
     protected function casts(): array
     {
         return [
+            'customer_id' => 'integer',
+            'vehicle_id' => 'integer',
+            'driver_id' => 'integer',
+            'approx_km' => 'integer',
             'type' => BookingType::class,
             'start_date' => 'datetime',
             'end_date' => 'datetime',

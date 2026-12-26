@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BookingReportController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\DriverPaymentController;
@@ -17,6 +20,9 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::apiResource('admins', AdminController::class);
+    Route::apiResource('bookings', BookingController::class);
+    Route::get('/availability', AvailabilityController::class);
+    Route::get('/reports/bookings', BookingReportController::class);
     Route::apiResource('customers', CustomerController::class);
     Route::apiResource('drivers', DriverController::class);
     Route::apiResource('driver-payments', DriverPaymentController::class);
