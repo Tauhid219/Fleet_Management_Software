@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -41,14 +42,24 @@ class RecordFiles
             throw $e;
         }
 
-        Storage::delete(array_filter($replaced));
+        $this->deleteAfterCommit($replaced);
     }
 
     /** @param  list<string>  $fileFields */
     public function delete(Model $record, array $fileFields): void
     {
         $record->delete();
-        Storage::delete(array_filter($record->only($fileFields)));
+        $this->deleteAfterCommit($record->only($fileFields));
+    }
+
+    /**
+     * Inside a transaction the old files stay until it succeeds.
+     *
+     * @param  array<string|null>  $paths
+     */
+    private function deleteAfterCommit(array $paths): void
+    {
+        DB::afterCommit(fn () => Storage::delete(array_filter($paths)));
     }
 
     /** A signed link, because an <img> tag cannot send the login token. */

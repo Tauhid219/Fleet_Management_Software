@@ -15,6 +15,7 @@ Fleet Management Software-এর প্ল্যান, সিদ্ধান্
 | 2026-12-26 | [Laravel migration: রোডম্যাপ](plans/2026-12-26-laravel-migration-roadmap.md) | চলমান |
 | 2026-12-26 | [ফেজ ১: ভিত্তি ও লগইন](plans/2026-12-26-phase-1-foundation-and-login.md) | সম্পন্ন |
 | 2026-12-26 | [ফেজ ২: গাড়ি ও অ্যাডমিন ইউজার](plans/2026-12-26-phase-2-vehicles-and-admins.md) | সম্পন্ন |
+| 2026-12-26 | [ফেজ ৩: ড্রাইভার ও কাস্টমার](plans/2026-12-26-phase-3-drivers-and-customers.md) | সম্পন্ন |
 
 ## নিয়ম
 
