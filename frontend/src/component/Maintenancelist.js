@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import Menu from '../Menu';
@@ -11,7 +12,7 @@ export default function Maintenancelist() {
       const getMaintenance = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Maintenance/getMaintenance',
+            url: `${API_URL}/Maintenance/getMaintenance`,
             responseType: 'json'
         }).then(function (response) {
             setList(response.data.maintenance);
@@ -28,7 +29,7 @@ export default function Maintenancelist() {
         }
         //------delete---------
         const deletemaintenance = (id) => {
-            axios.post('http://localhost/fleet_manage/backend/Maintenance/deletemaintenance', {
+            axios.post(`${API_URL}/Maintenance/deletemaintenance`, {
                 id: id
             },
                 {

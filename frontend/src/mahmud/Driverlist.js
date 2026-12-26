@@ -1,4 +1,5 @@
 import axios, { Axios } from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import Footer from '../Footer'
@@ -11,7 +12,7 @@ export default function Driverlist() {
     const getdata=()=>{
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Driver_controller',
+            url: `${API_URL}/Driver_controller`,
             responseType: 'json'
           }).then(function (response) {
                 setList(response.data.list)
@@ -22,7 +23,7 @@ export default function Driverlist() {
     }, []);
   const deletedriver=(id)=>{
 
-    axios.post("http://localhost/fleet_manage/backend/Driver_controller/deletedriver",{
+    axios.post(`${API_URL}/Driver_controller/deletedriver`,{
       id:id
     },{
       headers: {

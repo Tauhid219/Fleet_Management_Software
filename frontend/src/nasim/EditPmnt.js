@@ -2,6 +2,7 @@ import Menu from "../Menu";
 import Footer from "../Footer";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { API_URL } from '../api';
 import { useNavigate, useParams } from "react-router-dom";
 
 
@@ -22,7 +23,7 @@ export default function EditPmnt() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        axios.post('http://localhost/fleet_manage/backend/Payment_c/getPerId', {
+        axios.post(`${API_URL}/Payment_c/getPerId`, {
             id: q.id
         }, {
             headers: {
@@ -48,7 +49,7 @@ export default function EditPmnt() {
     const getdata = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Payment_c/VehicleName',
+            url: `${API_URL}/Payment_c/VehicleName`,
             responseType: 'json'
         }).then(function (response) {
             let VnmN = response.data.vehicl;
@@ -64,7 +65,7 @@ export default function EditPmnt() {
     // -------- /Part for Name
 
     const update = () => {
-        axios.post('http://localhost/fleet_manage/backend/Payment_c/saveUpdate', {
+        axios.post(`${API_URL}/Payment_c/saveUpdate`, {
             id:inExid,
             vehicle_id: carID,
             trans_date: Vdate,

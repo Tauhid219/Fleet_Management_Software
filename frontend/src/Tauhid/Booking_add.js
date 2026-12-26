@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Footer from '../Footer'
@@ -31,7 +32,7 @@ export default function Booking_add ()
         }
         // axios({
         //     method: 'get',
-        //     url: 'http://localhost/fleet_manage/backend/Tauhid/getCustomer',
+        //     url: `${API_URL}/Tauhid/getCustomer`,
         //     responseType: 'json'
         // }).then(function (response)
         // {
@@ -47,7 +48,7 @@ export default function Booking_add ()
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Tauhid/getCustomer',
+            url: `${API_URL}/Tauhid/getCustomer`,
             responseType: 'json'
         }).then(function (response)
         {
@@ -58,7 +59,7 @@ export default function Booking_add ()
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Tauhid/getVehicle',
+            url: `${API_URL}/Tauhid/getVehicle`,
             responseType: 'json'
         }).then(function (response)
         {
@@ -69,7 +70,7 @@ export default function Booking_add ()
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Tauhid/getDriver',
+            url: `${API_URL}/Tauhid/getDriver`,
             responseType: 'json'
         }).then(function (response)
         {
@@ -80,7 +81,7 @@ export default function Booking_add ()
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Tauhid/getExistingBookings',
+            url: `${API_URL}/Tauhid/getExistingBookings`,
             responseType: 'json'
         }).then(function (response)
         {
@@ -90,7 +91,7 @@ export default function Booking_add ()
     }
     const save = () =>
     {
-        axios.post('http://localhost/fleet_manage/backend/Tauhid/addbooking', {
+        axios.post(`${API_URL}/Tauhid/addbooking`, {
             customer_id: customerid,
             vehicle_id: vehicleid,
             // driver_id: driverid,

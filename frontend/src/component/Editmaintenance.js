@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import Menu from '../Menu';
@@ -23,7 +24,7 @@ export default function Editmaintenance() {
         //-----vehicle----------
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Maintenance/getVehicle',
+            url: `${API_URL}/Maintenance/getVehicle`,
             responseType: 'json'
         }).then(function (response) {
 
@@ -33,7 +34,7 @@ export default function Editmaintenance() {
         ////----------Vendor-------
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Maintenance/getVendor',
+            url: `${API_URL}/Maintenance/getVendor`,
             responseType: 'json'
         }).then(function (response) {
             setVendor(response.data.vendor)
@@ -41,7 +42,7 @@ export default function Editmaintenance() {
 
 
         //------edit----------
-        axios.post('http://localhost/fleet_manage/backend/Maintenance/editMaintenance', {
+        axios.post(`${API_URL}/Maintenance/editMaintenance`, {
             id: p.id
         }, {
             headers: {
@@ -68,7 +69,7 @@ export default function Editmaintenance() {
     const save = () => {
         axios
             .post(
-                "http://localhost/fleet_manage/backend/Maintenance/updatemaintenance",
+                `${API_URL}/Maintenance/updatemaintenance`,
                 {
                     vendor_id: vendorid,
                     vehicle_id: vehicleid,

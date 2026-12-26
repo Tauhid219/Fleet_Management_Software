@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Menu from '../Menu';
 import Footer from '../Footer';
 import axios from 'axios';
+import { API_URL } from '../api';
 import { useNavigate } from 'react-router-dom';
 
 const List = () => {
@@ -17,7 +18,7 @@ const List = () => {
     const getdata = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/User',
+            url: `${API_URL}/User`,
             responseType: 'json'
         }).then(function (response) {
             setList(response.data.list)
@@ -28,7 +29,7 @@ const List = () => {
     }, []);
     const save = () => {
         if (type == 'insert') {
-            axios.post('http://localhost/fleet_manage/backend/User/adduser', {
+            axios.post(`${API_URL}/User/adduser`, {
                 email: email,
                 password: pass,
                 name: name,
@@ -49,7 +50,7 @@ const List = () => {
                 getdata()
             })
         } else {
-            axios.post('http://localhost/fleet_manage/backend/User/updateuser', {
+            axios.post(`${API_URL}/User/updateuser`, {
                 email: email,
                 password: pass,
                 name: name,
@@ -75,7 +76,7 @@ const List = () => {
     }
 
     const deleteuser = (id) => {
-        axios.post('http://localhost/fleet_manage/backend/User/deleteuser', {
+        axios.post(`${API_URL}/User/deleteuser`, {
             id: id
         }, {
             headers: {
@@ -92,7 +93,7 @@ const List = () => {
         navigate('/edit/' + id)
         //     setid(id)
         //     settype('update')
-        //     axios.post('http://localhost/fleet_manage/backend/User/edituser', {
+        //     axios.post(`${API_URL}/User/edituser`, {
         //     id: id
         //   },{
         //     headers: {

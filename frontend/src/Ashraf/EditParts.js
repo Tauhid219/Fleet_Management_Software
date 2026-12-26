@@ -3,6 +3,7 @@ import Footer from '../Footer';
 import Menu from '../Menu';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../api';
 import { useNavigate, useParams } from 'react-router-dom';
 
 
@@ -21,7 +22,7 @@ const Parts_stock_in = () => {
     const getpartsName = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Partsin/get_partsName',
+            url: `${API_URL}/Partsin/get_partsName`,
             responseType: 'json'
         }).then(function (response) {
             setpartsName(response.data.Namelist)
@@ -34,7 +35,7 @@ const Parts_stock_in = () => {
 
     
     const getOnedata = () => {
-        axios.post('http://localhost/fleet_manage/backend/Partsin/editGet_stock', {
+        axios.post(`${API_URL}/Partsin/editGet_stock`, {
             id: p.id
         }, {
             headers: {
@@ -61,7 +62,7 @@ const Parts_stock_in = () => {
     }, [])
 
     const Update = () => {
-        axios.post('http://localhost/fleet_manage/backend/Partsin/update_stock_in', {
+        axios.post(`${API_URL}/Partsin/update_stock_in`, {
 
             id: id,
             parts_id: partsid,

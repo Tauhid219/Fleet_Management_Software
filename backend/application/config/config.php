@@ -1,6 +1,13 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+$local = is_file(APPPATH.'config/local.php') ? require APPPATH.'config/local.php' : array();
+if (strlen($local['jwt_key'] ?? '') < 32)
+{
+	http_response_code(500);
+	exit('Copy application/config/local.example.php to local.php and set a jwt_key of at least 32 characters.');
+}
+
 /*
 |--------------------------------------------------------------------------
 | Base Site URL
@@ -23,7 +30,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
-$config['base_url'] = 'http://localhost/fleet_manage/backend/';
+$config['base_url'] = $local['base_url'];
 
 /*
 |--------------------------------------------------------------------------
@@ -327,7 +334,8 @@ $config['cache_query_string'] = FALSE;
 | https://codeigniter.com/userguide3/libraries/encryption.html
 |
 */
-$config['encryption_key'] = 'gdfhfhjgyulilasdasfsxdbcgnhkijlio';
+$config['encryption_key'] = $local['jwt_key'];
+$config['cors_origins'] = $local['cors_origins'];
 
 /*
 |--------------------------------------------------------------------------

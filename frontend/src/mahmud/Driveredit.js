@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import Footer from '../Footer';
@@ -25,7 +26,7 @@ export default function Driveredit() {
   const p = useParams();
   const navigate = useNavigate();
   useEffect(() => {
-    axios.post('http://localhost/fleet_manage/backend/Driver_controller/editdriver', {
+    axios.post(`${API_URL}/Driver_controller/editdriver`, {
       id: p.id
     }, {
       headers: {
@@ -38,7 +39,6 @@ export default function Driveredit() {
       setname(data.user.name);
       setemail(data.user.email);
       setphone(data.user.phone);
-      setpassword(data.user.password);
       setage(data.user.age);
       setlicense_no(data.user.license_no);
       setlicense_expire_date(data.user.license_expire_date);
@@ -72,19 +72,15 @@ export default function Driveredit() {
     formdata.append('photo', photo);
     formdata.append('documents', documents);
     formdata.append('id', id);
-    fetch("http://localhost/fleet_manage/backend/Driver_controller/updatedriver", {
-      method: 'POST',
-      body: formdata
-    },
-    )
-      .then((response) => response.json())
+    axios.post(`${API_URL}/Driver_controller/updatedriver`, formdata)
+      .then((response) => response.data)
       .then((data) => console.log(data));
     // let data = response.data;
     //   setmsg(data.msg)
     setTimeout(() => navigate('/driverlist'), 5000);
 
 
-    // axios.post('http://localhost/fleet_manage/backend/Driver_controller/updatedriver', {
+    // axios.post(`${API_URL}/Driver_controller/updatedriver`, {
     //   role: role,
     //   name: name,
     //   email: email,
@@ -168,7 +164,7 @@ export default function Driveredit() {
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">Password</label>
-                              <input type="text" name="password" className="form-control" id="exampleInputEmail1" onChange={(e) => setpassword(e.target.value)} value={password} />
+                              <input type="text" name="password" className="form-control" id="exampleInputEmail1" placeholder="Leave blank to keep the old password" onChange={(e) => setpassword(e.target.value)} value={password} />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputFile">Document</label>
@@ -178,7 +174,7 @@ export default function Driveredit() {
                                   <label className="custom-file-label" for="exampleInputFile">Choose file</label>                                
                                 </div>                             
                               </div>
-                              <label for="exampleInputEmail1"><img src={`http://localhost/fleet_manage/backend/uploads/${documents}`} alt="" height={50} weidth={50} /> </label>
+                              <label for="exampleInputEmail1"><img src={`${API_URL}/uploads/${documents}`} alt="" height={50} weidth={50} /> </label>
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">Status</label>
@@ -240,7 +236,7 @@ export default function Driveredit() {
                                   <label className="custom-file-label" for="exampleInputFile">Choose file</label>
                                 </div>
                               </div>
-                              <label for="exampleInputEmail1"><img src={`http://localhost/fleet_manage/backend/uploads/${photo}`} alt="" height={50} weidth={50} /> </label>
+                              <label for="exampleInputEmail1"><img src={`${API_URL}/uploads/${photo}`} alt="" height={50} weidth={50} /> </label>
                             </div>  
                           </div>
 

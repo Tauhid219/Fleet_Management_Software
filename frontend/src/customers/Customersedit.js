@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Footer from '../Footer';
@@ -17,7 +18,7 @@ const Customersedit = () => {
     const [msg, setmsg] = useState('');
 
     useEffect(() => {
-        axios.post('http://localhost/fleet_manage/backend/Customers/editcustomers', {
+        axios.post(`${API_URL}/Customers/editcustomers`, {
             id: p.id
         }, {
             headers: {
@@ -31,7 +32,6 @@ const Customersedit = () => {
             setname(data.user.name)
             setphone(data.user.phone)
             setemail(data.user.email)
-            setpassword(data.user.password)
             setaddress(data.user.address)
             setstatus(data.user.status)
             console.log(data)
@@ -41,7 +41,7 @@ const Customersedit = () => {
     const getCustomer = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Customers/getCustomer',
+            url: `${API_URL}/Customers/getCustomer`,
             responseType: 'json'
         }).then(function (response) {
             setadmin(response.data.admin)
@@ -52,7 +52,7 @@ const Customersedit = () => {
     }, []);
 
     const save = () => {
-        axios.post('http://localhost/fleet_manage/backend/Customers/updatecustomers', {
+        axios.post(`${API_URL}/Customers/updatecustomers`, {
             admin: admin,
             // role: role,
             name: name,
@@ -135,7 +135,7 @@ const Customersedit = () => {
                                                     </tr>
                                                     <tr>
                                                         <th>Password</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setpassword(e.target.value)} value={password} /></td>
+                                                        <td><input type='text' className='form-control' placeholder="Leave blank to keep the old password" onChange={(e) => setpassword(e.target.value)} value={password} /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Address</th>

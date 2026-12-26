@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Footer from '../Footer';
 import Menu from '../Menu';
 import axios from 'axios';
+import { API_URL } from '../api';
 
 // export default function Driver_payment_list() {
     
@@ -22,7 +23,7 @@ import axios from 'axios';
         const getPayment = () => {
             axios({
                 method:'get',
-                url: 'http://localhost/fleet_manage/backend/Opu/getPayment',
+                url: `${API_URL}/Opu/getPayment`,
                 responseType:'json'
             }).then(function (response) {
                 setpayment(response.data.payment)
@@ -30,7 +31,7 @@ import axios from 'axios';
             });
         }
         const deletepayment = (id) => {
-            axios.post('http://localhost/fleet_manage/backend/Opu/deletepayment', {
+            axios.post(`${API_URL}/Opu/deletepayment`, {
                 id: id
             }, {
                 headers: {
@@ -44,7 +45,7 @@ import axios from 'axios';
         }
         const editpayment= (id) => {
             navigate('/paymentedit/'+id)
-            // axios.post('http://localhost/fleet_manage/backend/Tauhid/editbooking', {
+            // axios.post(`${API_URL}/Tauhid/editbooking`, {
             //     id: id
             // }, {
             //     headers: {

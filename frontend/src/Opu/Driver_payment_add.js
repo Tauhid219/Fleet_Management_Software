@@ -3,6 +3,7 @@ import Menu from '../Menu'
 import Footer from '../Footer'
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../api';
 
 export default function Driver_payment_add() {
     const [drivers, setdrivers] = useState([{ name: '', id: '' }]);
@@ -24,7 +25,7 @@ export default function Driver_payment_add() {
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Opu/getDriver',
+            url: `${API_URL}/Opu/getDriver`,
             responseType: 'json'
         }).then(function (response)
         {
@@ -33,7 +34,7 @@ export default function Driver_payment_add() {
     };
     const save = () =>
     {
-        axios.post('http://localhost/fleet_manage/backend/Opu/adddriverpayment', {
+        axios.post(`${API_URL}/Opu/adddriverpayment`, {
             driver_id: driverid,
             trans_date: transdate,
             amount: amount,

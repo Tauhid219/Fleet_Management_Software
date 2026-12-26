@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Footer from '../Footer'
@@ -24,7 +25,7 @@ export default function Booking_view ()
     const [status, setstatus] = useState('');
     useEffect(() =>
     {
-        axios.post('http://localhost/fleet_manage/backend/Tauhid/editbooking', {
+        axios.post(`${API_URL}/Tauhid/editbooking`, {
             id: p.id
         }, {
             headers: {
@@ -55,7 +56,7 @@ export default function Booking_view ()
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Tauhid/getCustomer',
+            url: `${API_URL}/Tauhid/getCustomer`,
             responseType: 'json'
         }).then(function (response)
         {
@@ -66,7 +67,7 @@ export default function Booking_view ()
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Tauhid/getVehicle',
+            url: `${API_URL}/Tauhid/getVehicle`,
             responseType: 'json'
         }).then(function (response)
         {
@@ -77,7 +78,7 @@ export default function Booking_view ()
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Tauhid/getDriver',
+            url: `${API_URL}/Tauhid/getDriver`,
             responseType: 'json'
         }).then(function (response)
         {

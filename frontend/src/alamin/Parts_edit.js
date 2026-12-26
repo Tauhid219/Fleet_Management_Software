@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import Menu from "../Menu";
 import Footer from "../Footer";
 import axios from "axios";
+import { API_URL } from '../api';
 const Parts_edit = () => {
     const navigate = useNavigate();
     const p = useParams();
@@ -11,7 +12,7 @@ const Parts_edit = () => {
     const [status, setstatus] = useState('');
     const [msg, setmsg] = useState('');
     useEffect(() => {
-        axios.post('http://localhost/fleet_manage/backend/Partsmanage/edit_parts', {
+        axios.post(`${API_URL}/Partsmanage/edit_parts`, {
             id: p.id
         }, {
             headers: {
@@ -28,7 +29,7 @@ const Parts_edit = () => {
     }, []);
 
     const save = () => {
-        axios.post('http://localhost/fleet_manage/backend/Partsmanage/update_parts', {
+        axios.post(`${API_URL}/Partsmanage/update_parts`, {
             name: name,
             details: details,
             status: status,

@@ -1,4 +1,5 @@
 import axios, { Axios } from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import Footer from '../Footer'
@@ -41,12 +42,8 @@ export default function () {
     formdata.append('status', status);
     formdata.append('photo', photo);
     formdata.append('documents', documents);
-    fetch("http://localhost/fleet_manage/backend/Driver_controller/adddriver", {
-      method: 'POST',
-      body: formdata
-    },
-    )
-      .then((response) => response.json())
+    axios.post(`${API_URL}/Driver_controller/adddriver`, formdata)
+      .then((response) => response.data)
       .then((data) => console.log(data));
     // let data = response.data;
     //   setmsg(data.msg)
@@ -68,7 +65,7 @@ export default function () {
     setTimeout(() => setmsg(''), 5000)
 
 
-    // axios.post('http://localhost/fleet_manage/backend/Driver_controller/adddriver', {
+    // axios.post(`${API_URL}/Driver_controller/adddriver`, {
     //   role: role,
     //   name: name,
     //   phone: phone,
@@ -115,7 +112,7 @@ export default function () {
   // const getdata = () => {
   //   axios({
   //     method: 'get',
-  //     url: 'http://localhost/fleet_manage/backend/Driver_controller/adminlist',
+  //     url: `${API_URL}/Driver_controller/adminlist`,
   //     responseType: 'json'
   //   }).then(function (response) {
   //     setadmin(response.data.admin)

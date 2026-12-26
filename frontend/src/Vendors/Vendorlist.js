@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Menu from '../Menu'
 import Footer from '../Footer'
 import axios from 'axios';
+import { API_URL } from '../api';
 export default function Vendorlist() {
     const navigate = useNavigate();
     const [data, setList] = useState([]);
@@ -13,7 +14,7 @@ export default function Vendorlist() {
     const getdata = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Vendors',
+            url: `${API_URL}/Vendors`,
             responseType: 'json'
         }).then(function (response) {
             setList(response.data.list)
@@ -24,7 +25,7 @@ export default function Vendorlist() {
     }, []);
 
     const save = () => {
-        axios.post('http://localhost/fleet_manage/backend/Vendors/addvendors', {
+        axios.post(`${API_URL}/Vendors/addvendors`, {
             name:name,
             address:address,
             phone:phone,
@@ -46,7 +47,7 @@ export default function Vendorlist() {
         })
     }
     const deleteuser = (id) => {
-        axios.post('http://localhost/fleet_manage/backend/Vendors/deletevendors', {
+        axios.post(`${API_URL}/Vendors/deletevendors`, {
             id: id
         }, {
             headers: {

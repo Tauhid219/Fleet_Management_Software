@@ -1,5 +1,6 @@
 
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Footer from '../Footer';
@@ -18,7 +19,7 @@ export default function Payment() {
     const getdata = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Payment_c/VehicleName',
+            url: `${API_URL}/Payment_c/VehicleName`,
             responseType: 'json'
         }).then(function (response) {
             let VnmN = response.data.vehicl;
@@ -39,7 +40,7 @@ export default function Payment() {
     }, []);
 
     const save = () => {
-        axios.post('http://localhost/fleet_manage/backend/Payment_c/saveVehi', {
+        axios.post(`${API_URL}/Payment_c/saveVehi`, {
 
             vehicle_id: Vname,
             trans_date: email,
@@ -67,7 +68,7 @@ export default function Payment() {
     const getPmnt = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Payment_c/pmntGet',
+            url: `${API_URL}/Payment_c/pmntGet`,
             responseType: 'json'
         }).then(function (response) {            
             let pmnt = response.data.pmnts;
@@ -82,7 +83,7 @@ export default function Payment() {
 
 
     const deletePemnt = (id) => {
-        axios.post('http://localhost/fleet_manage/backend/Payment_c/deletPmnt', {
+        axios.post(`${API_URL}/Payment_c/deletPmnt`, {
             id: id
         }, {
             headers: {
@@ -98,7 +99,7 @@ export default function Payment() {
     }
 
     // const editPemnt = (id) => {
-    //     axios.post('http://localhost/fleet_manage/backend/Payment_c/editPmnt', {
+    //     axios.post(`${API_URL}/Payment_c/editPmnt`, {
     //         id: id
     //     }, {
     //         headers: {
@@ -118,7 +119,7 @@ export default function Payment() {
         navigate('/editpay/' + id );
         // setid(id)
         // settype('update')
-        // axios.post('http://localhost/fleet_manage/backend/User/edituser', {
+        // axios.post(`${API_URL}/User/edituser`, {
         //     id: id
         // }, {
         //     headers: {

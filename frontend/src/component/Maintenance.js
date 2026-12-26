@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Menu from '../Menu'
 import Footer from '../Footer'
 import axios from 'axios'
+import { API_URL } from '../api';
 import { redirect, useNavigate } from 'react-router-dom'
 
 
@@ -53,7 +54,7 @@ export default function Maintenance() {
         //-----vehicle----------
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Maintenance/getVehicle',
+            url: `${API_URL}/Maintenance/getVehicle`,
             responseType: 'json'
         }).then(function (response) {
             setVehicle(response.data.vehicle)
@@ -62,7 +63,7 @@ export default function Maintenance() {
         ////----------Vendor-------
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Maintenance/getVendor',
+            url: `${API_URL}/Maintenance/getVendor`,
             responseType: 'json'
         }).then(function (response) {
             setVendor(response.data.vendor)
@@ -70,7 +71,7 @@ export default function Maintenance() {
         //-----Parts in Maintenance-------
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Maintenance/getParts',
+            url: `${API_URL}/Maintenance/getParts`,
             responseType: 'json'
         }).then(function (response) {
             setPartsname(response.data.parts)
@@ -81,7 +82,7 @@ export default function Maintenance() {
     const getMaintenance = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Maintenance/getMaintenance',
+            url: `${API_URL}/Maintenance/getMaintenance`,
             responseType: 'json'
         }).then(function (response) {
             setList(response.data.maintenance)
@@ -107,7 +108,7 @@ export default function Maintenance() {
     //----------Add/insert----------
     const save = () => {
 
-        axios.post('http://localhost/fleet_manage/backend/Maintenance/addmaintenance', {
+        axios.post(`${API_URL}/Maintenance/addmaintenance`, {
             vendor_id: vendorid,
             vehicle_id: vehicleid,
             start_date: sdate,
@@ -147,7 +148,7 @@ export default function Maintenance() {
     }
     //------delete---------
     const deletemaintenance = (id) => {
-        axios.post('http://localhost/fleet_manage/backend/Maintenance/deletemaintenance', {
+        axios.post(`${API_URL}/Maintenance/deletemaintenance`, {
             id: id
         },
             {

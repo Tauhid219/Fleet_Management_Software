@@ -4,6 +4,7 @@ import Menu from "../Menu";
 // import Menu from "../menu/Menu";
 
 import axios from "axios";
+import { API_URL } from '../api';
 import { useNavigate } from "react-router-dom";
 export default function Fuel_list() {
     const navigate = useNavigate();
@@ -25,7 +26,7 @@ export default function Fuel_list() {
   const getFuel = () => {
     axios({
       method: "get",
-      url: "http://localhost/fleet_manage/backend/Sharmin",
+      url: `${API_URL}/Sharmin`,
       responseType: "json",
     }).then(function (response) {
       setList(response.data.fuels);
@@ -38,7 +39,7 @@ export default function Fuel_list() {
     }
     axios({
       method: "get",
-      url: "http://localhost/fleet_manage/backend/Sharmin/getVehicle",
+      url: `${API_URL}/Sharmin/getVehicle`,
       responseType: "json",
     }).then(function (response) {
       setvehicles(response.data.vehicle);
@@ -46,7 +47,7 @@ export default function Fuel_list() {
     //--------driver-(admin)--------
     axios({
       method: "get",
-      url: "http://localhost/fleet_manage/backend/Sharmin/getDriver",
+      url: `${API_URL}/Sharmin/getDriver`,
       responseType: "json",
     }).then(function (response) {
       setdrivers(response.data.driver);
@@ -59,7 +60,7 @@ export default function Fuel_list() {
     const deletefuel = (id) => {
         axios
           .post(
-            "http://localhost/fleet_manage/backend/Sharmin/deletefuel",
+            `${API_URL}/Sharmin/deletefuel`,
             {
               id: id,
             },

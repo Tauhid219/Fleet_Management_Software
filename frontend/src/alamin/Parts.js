@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Menu from "../Menu";
 import Footer from "../Footer";
 import axios from "axios";
+import { API_URL } from '../api';
 import { useNavigate } from "react-router-dom";
 
 const Parts = () => {
@@ -16,7 +17,7 @@ const Parts = () => {
     const getdata = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Partsmanage',
+            url: `${API_URL}/Partsmanage`,
             responseType: 'json'
         }).then(function (response) {
             setParts(response.data.parts_list)
@@ -28,7 +29,7 @@ const Parts = () => {
 
     const save = () => {
         if (type == 'insert') {
-            axios.post('http://localhost/fleet_manage/backend/Partsmanage/add_parts', {
+            axios.post(`${API_URL}/Partsmanage/add_parts`, {
                 name: name,
                 details: details,
                 status: status
@@ -46,7 +47,7 @@ const Parts = () => {
                 getdata()
             })
         } else {
-            axios.post('http://localhost/fleet_manage/backend/Partsmanage/update_parts', {
+            axios.post(`${API_URL}/Partsmanage/update_parts`, {
                 name: name,
                 details: details,
                 status: status,
@@ -74,7 +75,7 @@ const Parts = () => {
         navigate('/parts_edit/' + id)
         //  setid(id)
         //  settype('update')
-        //  axios.post('http://localhost/fleet_manage/backend/Parts/edit_parts', {
+        //  axios.post(`${API_URL}/Parts/edit_parts`, {
         //      id: id
         //    },{
         //      headers: {
@@ -90,7 +91,7 @@ const Parts = () => {
     }
 
     const delete_parts = (id) => {
-        axios.post('http://localhost/fleet_manage/backend/Partsmanage/delete_parts', {
+        axios.post(`${API_URL}/Partsmanage/delete_parts`, {
             id: id
         }, {
             headers: {

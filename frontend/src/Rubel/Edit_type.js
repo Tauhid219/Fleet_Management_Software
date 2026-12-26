@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 // import { useParams } from 'react-router-dom'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -11,7 +12,7 @@ export default function Edit_type() {
     const [title, settitle] = useState("");
     const [msg, setmsg] = useState("");
     useEffect(()=>{
-        axios.post('http://localhost/fleet_manage/backend/Rubel/editvehicle_type', {
+        axios.post(`${API_URL}/Rubel/editvehicle_type`, {
             id: d.id,
           },{
             headers: {
@@ -28,7 +29,7 @@ export default function Edit_type() {
         })
     },[]);
     const update=()=> {
-      axios.post('http://localhost/fleet_manage/backend/Rubel/updatevehicle_type', {
+      axios.post(`${API_URL}/Rubel/updatevehicle_type`, {
           title: title,
           id: d.id
     },{

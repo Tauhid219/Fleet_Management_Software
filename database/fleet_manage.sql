@@ -40,22 +40,22 @@ CREATE TABLE `admin` (
 --
 
 INSERT INTO `admin` (`id`, `name`, `email`, `password`, `role`) VALUES
-(13, 'nasim', 'nasim@email.com', '827ccb0eea8a706c4c34a16891f84e7b', 'admin'),
-(14, 'bijoy', 'bijoy@email.com', '827ccb0eea8a706c4c34a16891f84e7b', 'admin'),
-(15, 'habib', 'habib@email.com', '827ccb0eea8a706c4c34a16891f84e7b', 'admin'),
-(16, 'sifat', 'sifat@email.com', '827ccb0eea8a706c4c34a16891f84e7b', 'admin'),
-(17, 'Manjur', 'manjur@email.com', '12345678', 'driver'),
-(18, 'Mehedi', 'mehedi@email.com ', '12345678', 'driver'),
-(19, 'Pavel', 'pavel@email.com', '12345678', 'driver'),
-(20, 'Rofiq', 'rofiq@email.com', '12345678', 'driver'),
-(21, 'Alamin', 'alamin@email.com', '12345678', 'driver'),
-(22, 'Reza', 'reza@email.com', '12345678', 'driver'),
-(23, 'Sifat', 'sifat@email.com', '12345678', 'driver'),
-(24, 'Mahmud', 'mahmud@email.com', '12345678', 'users'),
-(25, 'Ashraf', 'ashraf@email.com', '12345678', 'users'),
-(26, 'Masud', 'masud@email.com', '12345678', 'driver'),
-(27, 'Tauhid Ahmad', 'super@email.com', '12345678', 'driver'),
-(28, 'Ahmad', 'ahmad@email.com', '12345678', 'driver');
+(13, 'nasim', 'nasim@email.com', '$2y$10$V/dU/Nmdapvjhn6JPNBuGu1xQP2iT1R59vLTr3IJvwVWRIkZj3lDe', 'admin'),
+(14, 'bijoy', 'bijoy@email.com', '$2y$10$XO476zkC0BE7Lxkhi24Y/OfrYTPjDXRZ8ckzxna88RVrh.wND9Hgi', 'admin'),
+(15, 'habib', 'habib@email.com', '$2y$10$ZjHxXgO/ok2s0kSOu5UZ3OPOeJnk0jJfT0NvdJHTgog0F/uT1ar4G', 'admin'),
+(16, 'sifat', 'sifat@email.com', '$2y$10$TlfU/fBkXtZapLf5l.O8lOzWQQv0OhhEukiYmdotDWhXyNNSeSrje', 'admin'),
+(17, 'Manjur', 'manjur@email.com', '$2y$10$zrdINKJ/aAVEIXeZU7nwGur0064Yia/cLChtDHrzBwFrR1HfY7Ftq', 'driver'),
+(18, 'Mehedi', 'mehedi@email.com ', '$2y$10$/.ls4lQ92JtDr8ixWXWzH.lkbvo8RekD9o0K5w9bFae16373ntGzq', 'driver'),
+(19, 'Pavel', 'pavel@email.com', '$2y$10$E7IapzAHF4ZkgfUWhaiHo.zFf8i4NeXkQLDP9jHg0cEziPo2.KPU6', 'driver'),
+(20, 'Rofiq', 'rofiq@email.com', '$2y$10$fo4yz77W7exqlot2J/U7OOrqOzaNwyOG98cuV4chAp5VC9iGu6wXS', 'driver'),
+(21, 'Alamin', 'alamin@email.com', '$2y$10$alF489dm4hkMM.ttDqG2Yu4j2TDrH8.SJuZg7dzqRYQuLtp2M3nl.', 'driver'),
+(22, 'Reza', 'reza@email.com', '$2y$10$4mYeLW62xMclRlJNti0zCOcxLzmHwnQk0COc0aAgZo6.sghAWeMWG', 'driver'),
+(23, 'Sifat', 'sifat@email.com', '$2y$10$PQsLCpPsx9JBto6l2BWG3O0GwqtI/f5tYsb9tUIJ.Th3.Ce1QfaU.', 'driver'),
+(24, 'Mahmud', 'mahmud@email.com', '$2y$10$hyyRMbvosTBYkHbrWyJE1OVWA65mQ9FCD/LIY3MrzwRMQnqp/zAMq', 'users'),
+(25, 'Ashraf', 'ashraf@email.com', '$2y$10$v5av/i0PxN/S1lxQlrgpVu.eUGp7gr9x4nh322E7H6yUY/TAT7UbC', 'users'),
+(26, 'Masud', 'masud@email.com', '$2y$10$MqdSPob3zRtjSa0az5IHp.2DK2MNzdzOTDc8pv3t54d816ZTpXzIe', 'driver'),
+(27, 'Tauhid Ahmad', 'super@email.com', '$2y$10$dS.9zf2PT9bg4rYpFui9MelilSbS8ViGljbEM5DYkIz8rHRWcQ90G', 'driver'),
+(28, 'Ahmad', 'ahmad@email.com', '$2y$10$ei2tA5asBtmmhWo0Q0ClredaWw10WeAtcBnX9D7TuOhYFHjwWvcRK', 'driver');
 
 -- --------------------------------------------------------
 

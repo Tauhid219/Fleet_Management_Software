@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Footer from '../Footer';
 import Menu from '../Menu';
 import axios from 'axios';
+import { API_URL } from '../api';
 
 export default function Booking_report ()
 {
@@ -11,7 +12,7 @@ export default function Booking_report ()
     const [bookingdetails, setbookingdetails] = useState([]);
     useEffect(() =>
     {
-        axios.post('http://localhost/fleet_manage/backend/Tauhid/bookingreport', {
+        axios.post(`${API_URL}/Tauhid/bookingreport`, {
             startDate: startDate,
             endDate: endDate,
         }, {
@@ -29,7 +30,7 @@ export default function Booking_report ()
     }, []);
     const search = () =>
     {
-        axios.post('http://localhost/fleet_manage/backend/Tauhid/bookingreport', {
+        axios.post(`${API_URL}/Tauhid/bookingreport`, {
             startDate: startDate,
             endDate: endDate,
         }, {

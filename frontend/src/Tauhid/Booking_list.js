@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom';
 import Footer from '../Footer';
@@ -21,7 +22,7 @@ export default function Booking_list ()
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Tauhid/getBooking',
+            url: `${API_URL}/Tauhid/getBooking`,
             responseType: 'json'
         }).then(function (response)
         {
@@ -30,7 +31,7 @@ export default function Booking_list ()
     }
     const deletebooking = (id) =>
     {
-        axios.post('http://localhost/fleet_manage/backend/Tauhid/deletebooking', {
+        axios.post(`${API_URL}/Tauhid/deletebooking`, {
             id: id
         }, {
             headers: {
@@ -46,7 +47,7 @@ export default function Booking_list ()
     const editbooking = (id) =>
     {
         navigate('/bookingedit/' + id)
-        // axios.post('http://localhost/fleet_manage/backend/Tauhid/editbooking', {
+        // axios.post(`${API_URL}/Tauhid/editbooking`, {
         //     id: id
         // }, {
         //     headers: {

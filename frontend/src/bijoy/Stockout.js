@@ -3,6 +3,7 @@ import Footer from '../Footer';
 import Menu from '../Menu';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../api';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -17,7 +18,7 @@ const Stockout = () => {
     const getdata = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Parts/get_parts',
+            url: `${API_URL}/Parts/get_parts`,
             responseType: 'json'
         }).then(function (response) {
             setparts(response.data.list)
@@ -30,7 +31,7 @@ const Stockout = () => {
 
     const save = () => {
 
-        axios.post('http://localhost/fleet_manage/backend/Parts/add_stock_out', {
+        axios.post(`${API_URL}/Parts/add_stock_out`, {
             
             parts_id: id,
             qty: qty,
@@ -56,7 +57,7 @@ const Stockout = () => {
     const getparts = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Parts/get_stock_out',
+            url: `${API_URL}/Parts/get_stock_out`,
             responseType: 'json'
         }).then(function (response) {
             setstocklist(response.data.stock_out)
@@ -68,7 +69,7 @@ const Stockout = () => {
     }, []);
 
     const deleteparts=(id)=>{
-        axios.post('http://localhost/fleet_manage/backend/Parts/deleteparts', {
+        axios.post(`${API_URL}/Parts/deleteparts`, {
             id: id
         }, {
             headers: {

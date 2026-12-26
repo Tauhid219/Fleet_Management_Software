@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useState,useEffect } from 'react'
 // import React, { useState} from 'react'
 import { useNavigate } from 'react-router-dom';
@@ -30,7 +31,7 @@ export default function Vehicles_add() {
     useEffect(()=>{
        axios({
         method: "get",
-        url:'http://localhost/fleet_manage/backend/Rubel/gettype',
+        url:`${API_URL}/Rubel/gettype`,
         responseType: "json"
        })
        .then(function (response){
@@ -54,11 +55,7 @@ export default function Vehicles_add() {
         formdata.append('expire_date',expire_date);
         // formdata.append('documents',documents);
      
-        fetch('http://localhost/fleet_manage/backend/Rubel/vehiclesfile',{
-            method:'POST',
-            body:formdata
-
-        }).then((response) => response.json())
+        axios.post(`${API_URL}/Rubel/vehiclesfile`, formdata).then((response) => response.data)
           .then((data) => {
             setmsg(data.msg)
       
@@ -75,7 +72,7 @@ export default function Vehicles_add() {
             setTimeout(()=>navigate('/vehicle'), 5000)
           });
          
-        //     axios.post('http://localhost/fleet_manage/backend/Rubel/addvehicles', {
+        //     axios.post(`${API_URL}/Rubel/addvehicles`, {
         //         type_id: type_id,
         //         registration_no: registration_no,
         //         name: name,

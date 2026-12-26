@@ -3,6 +3,7 @@ import Menu from "../Menu";
 // import Menu from "../menu/Menu";
 import Footer from "../Footer";
 import axios from "axios";
+import { API_URL } from '../api';
 import { useNavigate, useParams } from "react-router-dom";
 
 export default function Fuel_Edit() {
@@ -26,7 +27,7 @@ export default function Fuel_Edit() {
     ///--------vehicle-----
     axios({
       method: "get",
-      url: "http://localhost/fleet_manage/backend/Sharmin/getVehicle",
+      url: `${API_URL}/Sharmin/getVehicle`,
       responseType: "json",
     }).then(function (response) {
       setvehicles(response.data.vehicle);
@@ -34,7 +35,7 @@ export default function Fuel_Edit() {
     //--------driver-(admin)--------
     axios({
       method: "get",
-      url: "http://localhost/fleet_manage/backend/Sharmin/getDriver",
+      url: `${API_URL}/Sharmin/getDriver`,
       responseType: "json",
     }).then(function (response) {
       setdrivers(response.data.driver);
@@ -42,7 +43,7 @@ export default function Fuel_Edit() {
     // --------edit start-----------
     axios
         .post(
-          "http://localhost/fleet_manage/backend/Sharmin/editfuel",
+          `${API_URL}/Sharmin/editfuel`,
           {
             id: p.id,
           },
@@ -81,7 +82,7 @@ export default function Fuel_Edit() {
     const update = () => {
       axios
       .post(
-        "http://localhost/fleet_manage/backend/Sharmin/updatefuel",
+        `${API_URL}/Sharmin/updatefuel`,
         {
           vehicle_id: vehicle,
           driver_id: driver,

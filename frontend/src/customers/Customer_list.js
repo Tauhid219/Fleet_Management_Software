@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Footer from '../Footer';
@@ -23,7 +24,7 @@ export default function Customer_list() {
     const getdata = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Customers',
+            url: `${API_URL}/Customers`,
             responseType: 'json'
         }).then(function (response) {
             setList(response.data.list)
@@ -37,7 +38,7 @@ export default function Customer_list() {
     const getCustomer = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Customers/getCustomer',
+            url: `${API_URL}/Customers/getCustomer`,
             responseType: 'json'
         }).then(function (response) {
             setadmin(response.data.admin)
@@ -49,7 +50,7 @@ export default function Customer_list() {
 
     const save = () => {
 
-        axios.post('http://localhost/fleet_manage/backend/Customers/addcustomers', {
+        axios.post(`${API_URL}/Customers/addcustomers`, {
             role: role,
             name: name,
             phone: phone,
@@ -79,7 +80,7 @@ export default function Customer_list() {
 
 
     const deletecustomers = (id) => {
-        axios.post('http://localhost/fleet_manage/backend/Customers/deletecustomers', {
+        axios.post(`${API_URL}/Customers/deletecustomers`, {
             id: id
         }, {
             headers: {

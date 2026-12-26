@@ -1,4 +1,5 @@
  import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Menu from '../Menu';
@@ -11,7 +12,7 @@ import Footer from '../Footer';
     useEffect(()=>{
       axios({
        method: "get",
-       url:'http://localhost/fleet_manage/backend/Rubel/vehicle_type',
+       url:`${API_URL}/Rubel/vehicle_type`,
        responseType: "json"
       })
       .then(function (response){
@@ -21,7 +22,7 @@ import Footer from '../Footer';
    },[]);
    const save =()=>{
         
-    axios.post('http://localhost/fleet_manage/backend/Rubel/addvehicle_type', {
+    axios.post(`${API_URL}/Rubel/addvehicle_type`, {
         title: title
     },{
         headers: {

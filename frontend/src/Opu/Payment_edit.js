@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Footer from '../Footer'
@@ -31,7 +32,7 @@ export default function Booking_edit ()
 
     useEffect(() =>
     {
-        axios.post('http://localhost/fleet_manage/backend/Opu/editpayment', {
+        axios.post(`${API_URL}/Opu/editpayment`, {
             id: p.id
         }, {
             headers: {
@@ -56,7 +57,7 @@ export default function Booking_edit ()
     {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Opu/getDriver',
+            url: `${API_URL}/Opu/getDriver`,
             responseType: 'json'
         }).then(function (response)
         {
@@ -65,7 +66,7 @@ export default function Booking_edit ()
     }
     const save = () =>
     {
-        axios.post('http://localhost/fleet_manage/backend/Opu/updatepayment', {
+        axios.post(`${API_URL}/Opu/updatepayment`, {
             id: p.id,
             driver_id: driverid,
             trans_date: transdate,

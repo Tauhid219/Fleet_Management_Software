@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React,{useEffect,useState} from 'react';
 import Footer from '../Footer';
 import Menu from '../Menu';
@@ -12,7 +13,7 @@ const Partinventory = () => {
     const getparts = () => {
         axios({
             method: 'get',
-            url: 'http://localhost/fleet_manage/backend/Parts/get_stock',
+            url: `${API_URL}/Parts/get_stock`,
             responseType: 'json'
         }).then(function (response) {
             // setstocklist(response.data.stock_out)

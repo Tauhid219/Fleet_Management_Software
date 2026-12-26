@@ -3,13 +3,10 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\ExpiredException;
 use Firebase\JWT\SignatureInvalidException;
 use Firebase\JWT\Key;
-class User extends CI_Controller
+class User extends MY_Controller
 {
     public function __construct() {
         parent::__construct();
-        header('Access-Control-Allow-Origin: *');
-        header('Access-Control-Allow-Headers: *');
-        header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
         $this->load->model('User_model');
     }
     public function index()
@@ -20,11 +17,14 @@ class User extends CI_Controller
     public function adduser()
     {
         $data=json_decode(file_get_contents("php://input"),true);
-        $data['password']=md5($data['password']);
         $header = apache_request_headers();
         $token=$header['Authorization'];
         try{
             $decoded=JWT::decode($token,new Key($this->config->item('encryption_key'),'HS256'));
+            if(empty($data['password'])){
+                $this->output->set_content_type('application/json')->set_output(json_encode(['msg'=>'Password is required.','status'=>false]));
+                return;
+            }
             $d=$this->User_model->saveuser($data);
             $this->output->set_content_type('application/json')->set_output(json_encode(['msg'=>'Successfully Inserted!','status'=>true]));
         }catch(ExpiredException $e){

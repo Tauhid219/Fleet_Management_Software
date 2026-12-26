@@ -3,13 +3,10 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\ExpiredException;
 use Firebase\JWT\SignatureInvalidException;
 use Firebase\JWT\Key;
-class Partsmanage extends CI_Controller
+class Partsmanage extends MY_Controller
 {
     public function __construct() {
         parent::__construct();
-        header('Access-Control-Allow-Origin: *');
-        header('Access-Control-Allow-Headers: *');
-        header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
         $this->load->model('Partsmanage_model');
     }
     public function index()

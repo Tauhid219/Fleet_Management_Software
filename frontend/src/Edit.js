@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from './api';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Footer from './Footer';
@@ -13,7 +14,7 @@ const Edit = () => {
     const [msg, setmsg] = useState('');
     const [userRole, setRole] = useState('');
     useEffect(() => {
-        axios.post('http://localhost/fleet_manage/backend/User/edituser', {
+        axios.post(`${API_URL}/User/edituser`, {
             id: p.id
         }, {
             headers: {
@@ -28,7 +29,7 @@ const Edit = () => {
         })
     }, []);
     const save = () => {
-        axios.post('http://localhost/fleet_manage/backend/User/updateuser', {
+        axios.post(`${API_URL}/User/updateuser`, {
             email: email,
             password: pass,
             name: name,
@@ -101,7 +102,7 @@ const Edit = () => {
                                                     </tr>
                                                     <tr>
                                                         <th>Password</th>
-                                                        <td><input type='password' className='form-control' onChange={(e) => setpass(e.target.value)} value={pass} /></td>
+                                                        <td><input type='password' className='form-control' placeholder="Leave blank to keep the old password" onChange={(e) => setpass(e.target.value)} value={pass} /></td>
                                                     </tr>
                                                     <tr>
                                                         <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save} /></td>

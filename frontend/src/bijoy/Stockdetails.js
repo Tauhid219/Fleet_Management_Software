@@ -3,6 +3,7 @@ import Footer from '../Footer';
 import Menu from '../Menu';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../api';
 
 const Stockdetails = () => {
     const p = useParams();
@@ -10,7 +11,7 @@ const Stockdetails = () => {
     const [endDate, setendDate] = useState('');
     const [partdetails, setpartdetails] = useState([]);
     useEffect(() => {
-        axios.post('http://localhost/fleet_manage/backend/Parts/stockDetails', {
+        axios.post(`${API_URL}/Parts/stockDetails`, {
             id: p.id,
             startDate: startDate,
             endDate: endDate,
@@ -27,7 +28,7 @@ const Stockdetails = () => {
         })
     }, []);
     const search = () => {
-        axios.post('http://localhost/fleet_manage/backend/Parts/stockDetails', {
+        axios.post(`${API_URL}/Parts/stockDetails`, {
             id: p.id,
             startDate: startDate,
             endDate: endDate,

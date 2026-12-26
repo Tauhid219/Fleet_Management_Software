@@ -1,4 +1,5 @@
 import axios from "axios";
+import { API_URL } from '../api';
 import React, { useEffect, useState } from "react";
 // import { useParams } from "react-router-dom";
 import { useNavigate, useParams } from "react-router-dom";
@@ -29,7 +30,7 @@ export default function Vehicleedit() {
   useEffect(() => {
     axios({
       method: "get",
-      url: "http://localhost/fleet_manage/backend/Rubel/gettype",
+      url: `${API_URL}/Rubel/gettype`,
       responseType: "json",
     }).then(function (response) {
       settitle(response.data.title);
@@ -37,7 +38,7 @@ export default function Vehicleedit() {
 
     axios
       .post(
-        "http://localhost/fleet_manage/backend/Rubel/editvehicle",
+        `${API_URL}/Rubel/editvehicle`,
         {
           id: d.id,
         },
@@ -86,11 +87,7 @@ export default function Vehicleedit() {
     formdata.append('expire_date',expire_date);
     // formdata.append('documents',documents);
  
-    fetch('http://localhost/fleet_manage/backend/Rubel/updatevehicle/'+d.id,{
-        method:'POST',
-        body:formdata
-
-    }).then((response) => response.json())
+    axios.post(`${API_URL}/Rubel/updatevehicle/`+d.id, formdata).then((response) => response.data)
       .then((data) => {
         setmsg(data.msg)
         setid('')
@@ -115,7 +112,7 @@ export default function Vehicleedit() {
   //   const update = () => {
   //   axios
   //     .post(
-  //       "http://localhost/fleet_manage/backend/Rubel/updatevehicle",
+  //       `${API_URL}/Rubel/updatevehicle`,
   //       {
   //         // title: title,
   //         type_id: type_id,
@@ -320,9 +317,9 @@ export default function Vehicleedit() {
                             </tr>
                             <tr>
                               <td>
-                                {/* <img src={`http://localhost/fleet_manage/backend/uploads/${selectedFile}`} /> */}
+                                {/* <img src={`${API_URL}/uploads/${selectedFile}`} /> */}
                                 <img
-                                  src={`http://localhost/fleet_manage/backend/uploads/${photo}`}
+                                  src={`${API_URL}/uploads/${photo}`}
                                   style={{ width: "250px", height: "200px" }}
                                 />
                               </td>
@@ -341,9 +338,9 @@ export default function Vehicleedit() {
                             </tr>
                             <tr>
                               <td>
-                                {/* <img src={`http://localhost/fleet_manage/backend/uploads/${selectedFile}`} /> */}
+                                {/* <img src={`${API_URL}/uploads/${selectedFile}`} /> */}
                                 <img
-                                  src={`http://localhost/fleet_manage/backend/uploads/${documents}`}
+                                  src={`${API_URL}/uploads/${documents}`}
                                   style={{ width: "250px", height: "200px" }}
                                 />
                               </td>

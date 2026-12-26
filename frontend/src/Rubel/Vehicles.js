@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_URL } from '../api';
 import React, { useState,useEffect } from 'react'
 import { useNavigate } from 'react-router-dom';
 import Footer from '../Footer';
@@ -26,7 +27,7 @@ export default function Vehicles() {
         const getdata=()=>{
               axios({
                   method: 'get',
-                  url: 'http://localhost/fleet_manage/backend/Rubel',
+                  url: `${API_URL}/Rubel`,
                   responseType: 'json'
               }).then(function (response) {
                 setList(response.data.type)
@@ -40,7 +41,7 @@ export default function Vehicles() {
             getdata()
         }, []);
         const deletevehicle = (id)=>{
-            axios.post('http://localhost/fleet_manage/backend/Rubel/deletevehicle',{
+            axios.post(`${API_URL}/Rubel/deletevehicle`,{
                 id:id
 
             },
@@ -58,7 +59,7 @@ export default function Vehicles() {
             })
         }
         const editvehicle=(id)=>{
-            // axios.post('http://localhost/fleet_manage/backend/Rubel/editvehicle',{
+            // axios.post(`${API_URL}/Rubel/editvehicle`,{
             //     id:id
 
             // },

@@ -8,7 +8,7 @@ class Driver_model extends CI_Model
    {
       //  return $this->db->get('drivers')->result();
       return
-         $this->db->select('*')
+         $this->db->select('drivers.*, '.Admin_model::PUBLIC_COLUMNS)
             ->from('drivers')
             ->join('admin', 'drivers.admin_id = admin.id')
             ->get()
@@ -31,6 +31,7 @@ class Driver_model extends CI_Model
    {
       // return $this->db->where('admin_id',$id)->get('drivers')->row();
 
+      $this->db->select('drivers.*, '.Admin_model::PUBLIC_COLUMNS);
       $this->db->from('drivers');
       $this->db->join('admin', 'drivers.admin_id = admin.id');
       return $this->db->where('admin_id', $id)->get()->row();
@@ -38,7 +39,7 @@ class Driver_model extends CI_Model
    public function update_driver($data1, $name, $email, $password,$phone, $age, $license_no, $license_expire_date, $experience, $joining_date, $reference, $address, $status, $data,$id)
    {
       // $this->db->where('id',$data['id'])->update('drivers',$data);
-      $this->db->where('id', $id)->update('admin', ['name' => $name, 'email' => $email, 'password' => $password, 'role' => 'Driver']);
+      $this->db->where('id', $id)->update('admin', ['name' => $name, 'email' => $email, 'role' => 'Driver'] + $this->Admin_model->password_fields($password));
       // var_dump($name);
 
 
@@ -53,13 +54,13 @@ class Driver_model extends CI_Model
    // }
    public function adminlist()
    {
-      return $this->db->get('admin')->result();
+      return $this->db->select(Admin_model::PUBLIC_COLUMNS)->get('admin')->result();
    }
 
    public function saveuser($data1, $name, $email, $password,$phone, $age, $license_no, $license_expire_date, $experience, $joining_date, $reference, $address, $status, $data)
    {
 
-      $this->db->insert('admin', ['name' => $name, 'email' => $email, 'password' => $password, 'role' => 'Driver']);
+      $this->db->insert('admin', ['name' => $name, 'email' => $email, 'role' => 'Driver'] + $this->Admin_model->password_fields($password));
       $last_id = $this->db->insert_id();
 
       $this->db->insert('drivers', ['admin_id' => $last_id, 'phone' => $phone, 'age' => $age, 'license_no' => $license_no, 'license_expire_date' => $license_expire_date, 'experience' => $experience, 'joining_date' => $joining_date, 'reference' => $reference, 'address' => $address, 'status' => $status, 'photo' => $data1, 'documents' => $data]);

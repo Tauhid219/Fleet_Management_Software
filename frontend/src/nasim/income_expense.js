@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../api';
 import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
@@ -13,7 +14,7 @@ const Login = () => {
     const navigate = useNavigate();
 
     const login = () => {
-        axios.post('http://localhost/fleet_manage/backend/Login', {
+        axios.post(`${API_URL}/Login`, {
             email: mail,
             password: pass
         }, {

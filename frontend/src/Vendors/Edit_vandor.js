@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import Menu from '../Menu'
 import Footer from '../Footer'
 import axios from 'axios';
+import { API_URL } from '../api';
 
 export default function Edit_vandor() {
         const navigate = useNavigate();
@@ -15,7 +16,7 @@ export default function Edit_vandor() {
    
     //---Edit-----
     useEffect(() =>{
-        axios.post('http://localhost/fleet_manage/backend/Vendors/editvendors', {
+        axios.post(`${API_URL}/Vendors/editvendors`, {
             id: d.id,
         },{
            headers: {
@@ -35,7 +36,7 @@ export default function Edit_vandor() {
     },[]);
 // update----------
 const update=()=> {
-    axios.post('http://localhost/fleet_manage/backend/Vendors/updatevendors', {
+    axios.post(`${API_URL}/Vendors/updatevendors`, {
         name:name,
         address:address,
         phone:phone,
