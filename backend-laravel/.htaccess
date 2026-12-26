@@ -1,0 +1,2 @@
+# The project may sit inside a web root. Only public/ may be served, never .env or code.
+Require all denied
