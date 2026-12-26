@@ -22,17 +22,16 @@ class BookingSchedule
      */
     public function save(Booking $booking, array $data): void
     {
-        $booking->fill($data);
+        DB::transaction(function () use ($booking, $data) {
+            // Two requests for the same vehicle or driver wait for each other here,
+            // so the second one sees the booking of the first. These locks have to
+            // come before any other query: MariaDB fixes what a transaction can see
+            // at its first plain read.
+            Vehicle::whereKey($data['vehicle_id'])->lockForUpdate()->first();
+            Driver::whereKey($data['driver_id'] ?? $booking->driver_id)->lockForUpdate()->first();
+            $booking->lockAndFill($data);
 
-        DB::transaction(function () use ($booking) {
             if ($booking->status !== BookingStatus::Cancelled) {
-                // Two requests for the same vehicle or driver wait for each other here,
-                // so the second one sees the booking of the first. These locks have to
-                // come before any other query: MariaDB fixes what a transaction can see
-                // at its first plain read.
-                Vehicle::whereKey($booking->vehicle_id)->lockForUpdate()->first();
-                Driver::whereKey($booking->driver_id)->lockForUpdate()->first();
-
                 $this->assertFree($booking);
             }
             $booking->save();

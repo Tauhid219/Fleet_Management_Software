@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LocksForChange;
+use Database\Factories\FuelFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -17,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Fuel extends Model
 {
+    /** @use HasFactory<FuelFactory> */
+    use HasFactory, LocksForChange;
+
     /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
@@ -32,6 +38,8 @@ class Fuel extends Model
     protected function casts(): array
     {
         return [
+            'vehicle_id' => 'integer',
+            'driver_id' => 'integer',
             'fill_date' => 'date:Y-m-d',
             'qty' => 'decimal:2',
             'odometer' => 'decimal:2',

@@ -8,6 +8,8 @@ use App\Http\Controllers\BookingReportController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\DriverPaymentController;
+use App\Http\Controllers\FuelController;
+use App\Http\Controllers\IncomeExpenseController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\PartController;
 use App\Http\Controllers\PartStockInController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\StockReportController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\VehicleTypeController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\VendorPaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -32,6 +35,8 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::apiResource('customers', CustomerController::class);
     Route::apiResource('drivers', DriverController::class);
     Route::apiResource('driver-payments', DriverPaymentController::class);
+    Route::apiResource('fuels', FuelController::class);
+    Route::apiResource('income-expenses', IncomeExpenseController::class);
     Route::apiResource('maintenances', MaintenanceController::class);
     Route::apiResource('parts', PartController::class);
     Route::get('/parts/{part}/stock-report', StockReportController::class);
@@ -39,5 +44,6 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::apiResource('part-stock-outs', PartStockOutController::class);
     Route::apiResource('vehicle-types', VehicleTypeController::class);
     Route::apiResource('vehicles', VehicleController::class);
+    Route::apiResource('vendor-payments', VendorPaymentController::class);
     Route::apiResource('vendors', VendorController::class);
 });

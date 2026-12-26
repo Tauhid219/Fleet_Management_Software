@@ -28,6 +28,7 @@ class MaintenanceController extends Controller
 
         return MaintenanceResource::collection(
             Maintenance::with(MaintenanceResource::RELATIONS)
+                ->withSum('payments', 'paid_amount')
                 ->where(array_filter($filters))
                 ->latest('start_date')->latest('id')
                 ->paginate(self::PER_PAGE)->withQueryString()

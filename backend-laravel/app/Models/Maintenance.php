@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MaintenanceStatus;
+use App\Models\Concerns\LocksForChange;
 use Carbon\CarbonInterface;
 use Database\Factories\MaintenanceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Maintenance extends Model
 {
     /** @use HasFactory<MaintenanceFactory> */
-    use HasFactory;
+    use HasFactory, LocksForChange;
 
     /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
@@ -49,6 +50,21 @@ class Maintenance extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(VendorPayment::class);
+    }
+
+    /** Total of the payments. Load many maintenances with withSum('payments', 'paid_amount') first. */
+    public function paid(): float
+    {
+        if (! array_key_exists('payments_sum_paid_amount', $this->attributes)) {
+            $this->loadSum('payments', 'paid_amount');
+        }
+
+        return round((float) $this->payments_sum_paid_amount, 2);
+    }
+
+    public function due(): float
+    {
+        return round((float) $this->cost - $this->paid(), 2);
     }
 
     /**

@@ -18,6 +18,7 @@ Fleet Management Software-এর প্ল্যান, সিদ্ধান্
 | 2026-12-26 | [ফেজ ৩: ড্রাইভার ও কাস্টমার](plans/2026-12-26-phase-3-drivers-and-customers.md) | সম্পন্ন |
 | 2026-12-26 | [ফেজ ৪: বুকিং](plans/2026-12-26-phase-4-bookings.md) | সম্পন্ন |
 | 2026-12-26 | [ফেজ ৫: পার্টস ও মেইনটেন্যান্স](plans/2026-12-26-phase-5-parts-and-maintenance.md) | সম্পন্ন |
+| 2026-12-26 | [ফেজ ৬: হিসাব](plans/2026-12-26-phase-6-accounts.md) | সম্পন্ন |
 
 ## নিয়ম
 

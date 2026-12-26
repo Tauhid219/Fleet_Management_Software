@@ -18,22 +18,23 @@ class MaintenanceSchedule
     /**
      * @param  array<string, mixed>  $data  validated input
      *
-     * @throws ValidationException when the vehicle is booked or a part is out of stock
+     * @throws ValidationException when the vehicle is booked, a part is out of stock or a payment does not fit
      */
     public function save(Maintenance $maintenance, array $data): void
     {
-        $maintenance->fill(Arr::except($data, 'parts'));
         $partIds = array_map(intval(...), array_column($data['parts'], 'part_id'));
 
         DB::transaction(function () use ($maintenance, $data, $partIds) {
             // All locks first; PartStock::lock() explains why. BookingSchedule locks the
             // same vehicle, so a booking and a maintenance cannot slip past each other.
-            Vehicle::whereKey($maintenance->vehicle_id)->lockForUpdate()->first();
+            Vehicle::whereKey($data['vehicle_id'])->lockForUpdate()->first();
             $this->stock->lock($partIds);
+            $maintenance->lockAndFill(Arr::except($data, 'parts'));
 
             if ($maintenance->status !== MaintenanceStatus::Completed) {
                 $this->assertNotBooked($maintenance);
             }
+            $this->assertMatchesPayments($maintenance);
 
             $maintenance->save();
             if (! $maintenance->wasRecentlyCreated) {
@@ -47,6 +48,21 @@ class MaintenanceSchedule
             ));
             $this->stock->assertNotNegative($partIds, 'parts');
         });
+    }
+
+    private function assertMatchesPayments(Maintenance $maintenance): void
+    {
+        if (! $maintenance->exists || $maintenance->paid() == 0) {
+            return;
+        }
+        if ($maintenance->isDirty('vendor_id')) {
+            throw ValidationException::withMessages(['vendor_id' => 'This vendor has already been paid for this maintenance. Delete the payments first.']);
+        }
+        if ($maintenance->due() < 0) {
+            $paid = number_format($maintenance->paid(), 2, '.', '');
+
+            throw ValidationException::withMessages(['cost' => "$paid has already been paid, so the cost cannot be lower."]);
+        }
     }
 
     private function assertNotBooked(Maintenance $maintenance): void

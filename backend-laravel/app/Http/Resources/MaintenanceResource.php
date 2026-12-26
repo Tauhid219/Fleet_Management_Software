@@ -25,6 +25,8 @@ class MaintenanceResource extends JsonResource
             'end_date' => $this->end_date->format('Y-m-d'),
             'details' => $this->details,
             'cost' => $this->cost,
+            'paid' => number_format($this->paid(), 2, '.', ''),
+            'due' => number_format($this->due(), 2, '.', ''),
             'status' => $this->status,
             'parts' => $this->parts->map(fn (MaintenancePart $line) => [
                 'part_id' => $line->part_id,
