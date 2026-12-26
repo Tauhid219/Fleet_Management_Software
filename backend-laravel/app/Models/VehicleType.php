@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Database\Factories\VehicleTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -11,6 +13,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class VehicleType extends Model
 {
+    /** @use HasFactory<VehicleTypeFactory> */
+    use HasFactory;
+
     /** @return HasMany<Vehicle, $this> */
     public function vehicles(): HasMany
     {

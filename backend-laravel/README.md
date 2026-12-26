@@ -34,5 +34,14 @@ php artisan test
 | POST | `/api/login` | `email`, `password` দিলে `token` ও `user` ফেরত |
 | GET | `/api/me` | লগইন করা ইউজার |
 | POST | `/api/logout` | এই টোকেন বাতিল |
+| | `/api/admins` | অ্যাডমিন ইউজার |
+| | `/api/vehicle-types` | গাড়ির ধরন |
+| | `/api/vehicles` | গাড়ি, `photo` ও `documents` ফাইলসহ |
+
+শেষ তিনটিতে একই নিয়ম: `GET` তালিকা, `POST` যোগ, আর `/{id}`-তে `GET`, `PUT`, `DELETE`।
+
+- **ফাইলসহ বদল:** PHP `PUT`-এ ফাইল পড়ে না। `POST` পাঠান, ফর্মে `_method=PUT` দিন। ফাইল না দিলে পুরোনোটি থাকে।
+- **ফাইল দেখা:** উত্তরের `photo_url` ও `documents_url` ৩০ মিনিট চলে, জমিয়ে রাখবেন না। লিংক `APP_URL` দিয়ে তৈরি হয়, তাই সেটি সঠিক হতে হবে।
+- **ভুলের উত্তর:** 401 লগইন নেই, 403 অনুমতি নেই, 409 রেকর্ডটি ব্যবহৃত, 422 ইনপুট ভুল (`errors`-এ ঘর ধরে বার্তা)।
 
 লগইন ছাড়া সব request-এ `Authorization: Bearer <token>` লাগে। নতুন route `routes/api.php`-এর অ্যাডমিন group-এ বসাতে হবে; বাইরে রাখলে টেস্ট ফেল করে।
