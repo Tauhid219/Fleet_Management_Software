@@ -3,26 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BookingStatus;
+use App\Http\Requests\ReportPeriodRequest;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Carbon;
 
-/** Bookings that start in a period; by default the current month until today. */
+/** Bookings that start in the period. */
 class BookingReportController extends Controller
 {
-    private const MAX_DAYS = 366;
-
-    public function __invoke(Request $request): AnonymousResourceCollection
+    public function __invoke(ReportPeriodRequest $request): AnonymousResourceCollection
     {
-        $input = $request->validate([
-            'from' => ['nullable', 'required_with:to', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'required_with:from', 'date_format:Y-m-d', 'after_or_equal:from'],
-        ]);
-        $from = isset($input['from']) ? Carbon::parse($input['from']) : today()->startOfMonth();
-        $to = isset($input['to']) ? Carbon::parse($input['to']) : today();
-        abort_if($from->diffInDays($to) >= self::MAX_DAYS, 422, 'A report may cover at most '.self::MAX_DAYS.' days.');
+        [$from, $to] = [$request->from(), $request->to()];
 
         $bookings = Booking::with(BookingResource::RELATIONS)
             ->where('start_date', '>=', $from)

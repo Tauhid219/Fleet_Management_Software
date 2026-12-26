@@ -22,6 +22,8 @@ class PartStockOut extends Model
     protected function casts(): array
     {
         return [
+            'part_id' => 'integer',
+            'qty' => 'integer',
             'out_date' => 'date:Y-m-d',
         ];
     }

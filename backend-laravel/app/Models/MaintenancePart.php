@@ -29,6 +29,8 @@ class MaintenancePart extends Model
     protected function casts(): array
     {
         return [
+            'part_id' => 'integer',
+            'qty' => 'integer',
             'used_on' => 'date:Y-m-d',
         ];
     }

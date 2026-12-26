@@ -68,6 +68,8 @@ class Maintenance extends Model
     protected function casts(): array
     {
         return [
+            'vehicle_id' => 'integer',
+            'vendor_id' => 'integer',
             'start_date' => 'date:Y-m-d',
             'end_date' => 'date:Y-m-d',
             'cost' => 'decimal:2',
