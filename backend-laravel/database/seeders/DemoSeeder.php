@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
-/** Demo data of the old application (database/fleet_manage.sql), with its errors corrected. */
+/** Demo data for local use. */
 class DemoSeeder extends Seeder
 {
     public function run(): void

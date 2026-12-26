@@ -23,8 +23,6 @@ A web application for companies that run a fleet of vehicles. Administrators use
 |---|---|---|
 | `frontend/` | Single-page web application | React 18, React Router 6, Axios, AdminLTE |
 | `backend-laravel/` | REST API used by the web application | PHP 8.3, Laravel 13, Sanctum, MySQL / MariaDB |
-| `backend/` | Previous API, no longer used by the web application | PHP, CodeIgniter 3, JWT |
-| `database/` | Database schema and demo data for `backend/` | MySQL / MariaDB |
 
 ## Getting started
 

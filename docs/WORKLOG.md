@@ -2,6 +2,34 @@
 
 সবচেয়ে নতুন এন্ট্রি ওপরে।
 
+## 2026-12-26: Laravel migration, ফেজ ৮
+
+**প্ল্যান:** [ফেজ ৮: পুরোনো backend সরানো](plans/2026-12-26-phase-8-remove-old-backend.md)
+
+**করা হয়েছে**
+- `backend/`, `database/` ও `resource/` সরানো হয়েছে। এখন একটিই backend, `backend-laravel`।
+- তার আগে শেষ অবস্থাটি `codeigniter-final` tag-এ রেখে GitHub-এ push করা হয়েছে।
+- README ও `DemoSeeder.php` থেকে পুরোনো ফোল্ডারের উল্লেখ বাদ।
+
+**পুরোনো কোড ফেরত আনতে**
+
+```bash
+git checkout codeigniter-final -- backend database resource
+```
+
+`backend/application/config/local.php` Git-এ ছিল না। `local.example.php` থেকে নতুন করে বানাতে হবে।
+
+**যাচাই**
+- GitHub থেকে tag নামিয়ে মোছার আগে মেলানো হয়েছে: তিনটি ফোল্ডারই হুবহু এক।
+- নতুন clone-এ README ধরে সেটআপ, ডেমো ডেটা ও production build ঠিকমতো হয়।
+- সেই clone-এর অ্যাপে ৩৮টি পেজ ব্রাউজারে ত্রুটি ছাড়া খোলে।
+- Laravel-এর ১১৩টি ও React-এর ২টি টেস্ট পাস।
+
+**বাকি**
+- ডেটাবেস `fleet_manage`, `fleet_ui_test` ও `fleet_clone_test` আর লাগে না। মালিক চাইলে মুছবেন।
+- সার্ভারে তোলার আগে: `.git` ফোল্ডার ওয়েব থেকে বন্ধ করা, ডেমো অ্যাকাউন্ট বাদ দেওয়া।
+- ড্যাশবোর্ডের সংখ্যাগুলো এখনো নমুনা।
+
 ## 2026-12-26: Laravel migration, ফেজ ৭
 
 **প্ল্যান:** [ফেজ ৭: React-কে নতুন API-তে নেওয়া](plans/2026-12-26-phase-7-react-cutover.md)
