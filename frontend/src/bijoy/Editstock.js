@@ -1,78 +1,18 @@
-
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import Footer from '../Footer';
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import Menu from '../Menu';
-
+import Footer from '../Footer';
+import { useForm, useOptions, useRedirect } from '../hooks';
 
 const Editstock = () => {
-    const navigate = useNavigate();
-    const [parts, setparts] = useState([]);
-    const p = useParams();
-    // const [name, setname] = useState('');
-    const [partsID, setpartsID] = useState('');
-    const [qty, setqty] = useState('');
-    const [outDate, setoutDate] = useState('');
-    // const [stockID, setstockID] = useState('');
     const [msg, setmsg] = useState('');
-
-    useEffect(() => {
-        axios.post(`${API_URL}/Parts/editparts`, {
-            id: p.id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            console.log(data.parts.qty)
-            // setname(data.parts.name);
-            setpartsID(data.parts.parts_id);
-            setqty(data.parts.qty);
-            setoutDate(data.parts.out_date)
-            // setstockID(data.parts.stockID)
-
-        })
-    }, []);
-
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Parts/get_parts`,
-            responseType: 'json'
-        }).then(function (response) {
-            setparts(response.data.list)
-
-        });
-    }
-    useEffect(() => {
-        getdata();
-    }, []);
-
-    const update = () => {
-        axios.post(`${API_URL}/Parts/updatestockout`, {
-            id: p.id,
-            parts_id: partsID,
-            qty: qty,
-            out_date: outDate
-
-
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg);
-            setTimeout(() => navigate('/stock-out'), 3000)
-
-        })
-    };
-
+    const { id } = useParams();
+    const redirect = useRedirect();
+    const parts = useOptions('/parts', setmsg);
+    const form = useForm('/part-stock-outs',
+        { part_id: '', qty: '', out_date: '' },
+        { id, notify: setmsg, onSaved: () => redirect('/stock-out') },
+    );
 
     return (
         <div className="hold-transition sidebar-mini">
@@ -107,7 +47,7 @@ const Editstock = () => {
                                         <div className="card-body">
 
                                             {msg && (
-                                                <div className="alert alert-success" role="alert">
+                                                <div className="alert alert-info" role="alert">
                                                     {msg}
                                                 </div>
                                             )}
@@ -120,9 +60,8 @@ const Editstock = () => {
 
                                                         <th>Select item</th>
                                                         <td>
-                                                            <select className="form-control" onChange={(e) => setpartsID(e.target.value)} value={partsID}>
+                                                            <select {...form.field('part_id')} className="form-control">
 
-                                                                {/* <option value={`${partsID}`}>{name}</option> */}
                                                                 {parts.map((d, i) =>
                                                                     <option value={`${d.id}`} key={i}>{d.name}</option>
                                                                 )}
@@ -131,14 +70,14 @@ const Editstock = () => {
                                                     </tr>
                                                     <tr>
                                                         <th>Quantity</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setqty(e.target.value)} value={qty} /></td>
+                                                        <td><input {...form.field('qty')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Date</th>
-                                                        <td><input type='date' className='form-control' onChange={(e) => setoutDate(e.target.value)} value={outDate} /></td>
+                                                        <td><input {...form.field('out_date')} type='date' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
-                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={update} /></td>
+                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>

@@ -1,53 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import Footer from '../Footer';
+import React, { useState } from 'react';
 import Menu from '../Menu';
-import axios from 'axios';
-import { API_URL } from '../api';
+import Footer from '../Footer';
+import { useReport } from '../hooks';
 
-export default function Booking_report ()
-{
+export default function Booking_report () {
+    const [msg, setmsg] = useState('');
+    const report = useReport('/reports/bookings', setmsg);
 
-    const [startDate, setstartDate] = useState('');
-    const [endDate, setendDate] = useState('');
-    const [bookingdetails, setbookingdetails] = useState([]);
-    useEffect(() =>
-    {
-        axios.post(`${API_URL}/Tauhid/bookingreport`, {
-            startDate: startDate,
-            endDate: endDate,
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response)
-        {
-            let data = response.data;
-            console.log(data.bookDetails);
-            setbookingdetails(data.bookDetails);
-
-        })
-    }, []);
-    const search = () =>
-    {
-        axios.post(`${API_URL}/Tauhid/bookingreport`, {
-            startDate: startDate,
-            endDate: endDate,
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response)
-        {
-            let data = response.data;
-            // console.log(data);
-            // setpartdetails(data)
-            setbookingdetails(data.bookDetails);
-            console.log(data.bookDetails);
-
-        })
-    }
     return (
         <>
             <div className="hold-transition sidebar-mini">
@@ -77,16 +36,16 @@ export default function Booking_report ()
                                         <div className="card card-primary card-outline">
                                             <div className="card-header form-inline">
                                                 <label>From</label>&nbsp;
-                                                <input type="date" className="m-0 form-control col-lg-2" onChange={ (e) => setstartDate(e.target.value) } value={ startDate } />&nbsp;&nbsp;&nbsp;
+                                                <input type="date" className="m-0 form-control col-lg-2" {...report.date('from')} />&nbsp;&nbsp;&nbsp;
                                                 <label>To</label>&nbsp;
-                                                <input type="date" className="m-0 form-control col-lg-2" onChange={ (e) => setendDate(e.target.value) } value={ endDate } />&nbsp;&nbsp;&nbsp;
-                                                <button className='btn btn-md btn-primary' onClick={ search }>Generate Report</button>
+                                                <input type="date" className="m-0 form-control col-lg-2" {...report.date('to')} />&nbsp;&nbsp;&nbsp;
+                                                <button className='btn btn-md btn-primary' onClick={report.search}>Generate Report</button>
                                             </div>
                                             <div className="card-body">
-                                                <table className='table table-striped table-bordered table-hover'>
+                                                {msg && <h4>{msg}</h4>}
+<table className='table table-striped table-bordered table-hover'>
                                                     <thead>
                                                         <tr>
-                                                            {/* <th>SL</th> */}
                                                             <th>Customer</th>
                                                             <th>Vehicle</th>
                                                             <th>Driver</th>
@@ -97,38 +56,18 @@ export default function Booking_report ()
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        {/* {bookingdetails.map((d, i) => {
 
-                                                            return (
-                                                            <tr key={i}>
-                                                                <td>{i+1}</td>
-                                                                <td>{(d[0])?d[0].customername:''}</td>
-                                                                <td>{(d[0])?d[0].vehiclename:''}</td>
-                                                                <td>{(d[0])?d[0].drivername:''}</td>
-                                                                <td>{(d[0])?d[0].start_location:''}</td>
-                                                                <td>{(d[0])?d[0].end_location:''}</td>
-                                                                <td>{(d[0])?d[0].start_date:''}</td>
-                                                                <td>{(d[0])?d[0].amount:''}</td>
-                                                            </tr>
-                                                            )
-
-                                                        })} */}
-
-                                                        { bookingdetails.map((d, i) =>
-                                                        {
-                                                            return d.map((booking, index) => (
-                                                                <tr key={ index }>
-                                                                    {/* <td>{ i + 1 }</td> */}
-                                                                    <td>{ booking.customername }</td>
-                                                                    <td>{ booking.vehiclename }</td>
-                                                                    <td>{ booking.drivername }</td>
+                                                        { report.rows.map((booking) => (
+                                                                <tr key={ booking.id }>
+                                                                    <td>{ booking.customer_name }</td>
+                                                                    <td>{ booking.vehicle_name }</td>
+                                                                    <td>{ booking.driver_name }</td>
                                                                     <td>{ booking.start_location }</td>
                                                                     <td>{ booking.end_location }</td>
-                                                                    <td>{ booking.start_date }</td>
+                                                                    <td>{ booking.start_date.replace('T', ' ') }</td>
                                                                     <td>{ booking.amount }</td>
                                                                 </tr>
-                                                            ));
-                                                        }) }
+                                                            )) }
 
 
                                                     </tbody>

@@ -1,104 +1,13 @@
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import Footer from '../Footer';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Menu from '../Menu';
+import Footer from '../Footer';
+import { useList } from '../hooks';
 
 export default function Customer_list() {
-
-    const navigate = useNavigate();
-    const [data, setList] = useState([]);
-    const [admin, setadmin] = useState([]);
-    const [role, setrole] = useState('');
-    const [name, setname] = useState('');
-    const [phone, setphone] = useState('');
-    const [email, setemail] = useState('');
-    const [password, setpassword] = useState('');
-    const [address, setaddress] = useState('');
-    const [status, setstatus] = useState('');
     const [msg, setmsg] = useState('');
-    const [type, settype] = useState('insert');
-    const [userID, setid] = useState('');
-
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Customers`,
-            responseType: 'json'
-        }).then(function (response) {
-            setList(response.data.list)
-        });
-    }
-
-    useEffect(() => {
-        getdata()
-    }, []);
-
-    const getCustomer = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Customers/getCustomer`,
-            responseType: 'json'
-        }).then(function (response) {
-            setadmin(response.data.admin)
-        });
-    }
-    useEffect(() => {
-        getCustomer()
-    }, []);
-
-    const save = () => {
-
-        axios.post(`${API_URL}/Customers/addcustomers`, {
-            role: role,
-            name: name,
-            phone: phone,
-            email: email,
-            password: password,
-            address: address,
-            status: status,
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg)
-            setrole('')
-            setname('')
-            setphone('')
-            setemail('')
-            setpassword('')
-            setaddress('')
-            setstatus('')
-            setTimeout(() => setmsg(''), 5000);
-            getdata();
-        })
-    }
-
-
-    const deletecustomers = (id) => {
-        axios.post(`${API_URL}/Customers/deletecustomers`, {
-            id: id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg)
-            getdata()
-        })
-    }
-
-    const editcustomers = (id) => {
-        navigate('/customersedit/' + id)
-
-    }
-
+    const navigate = useNavigate();
+    const list = useList('/customers', setmsg);
 
     return (
         <div className="hold-transition sidebar-mini">
@@ -131,7 +40,8 @@ export default function Customer_list() {
                                             <h5 className="m-0">List</h5>
                                         </div>
                                         <div className="card-body">
-                                            <table className='table table-bordered'>
+                                            {msg && <h4>{msg}</h4>}
+<table className='table table-bordered'>
                                                 <thead>
                                                     <tr>
                                                         <th>SL</th>
@@ -144,17 +54,17 @@ export default function Customer_list() {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {data.map((d, i) =>
+                                                    {list.rows.map((d, i) =>
                                                         <tr key={i}>
-                                                            <td>{i + 1}</td>
+                                                            <td>{list.first + i}</td>
                                                             <td>{d.name}</td>
                                                             <td>{d.phone}</td>
                                                             <td>{d.email}</td>
                                                             <td>{d.address}</td>
                                                             <td>{d.status}</td>
                                                             <td>
-                                                                <button className="btn btn-danger" onClick={() => deletecustomers(d.admin_id)}>Delete</button>
-                                                                <button className="btn btn-primary" onClick={() => editcustomers(d.admin_id)}>Edit</button>
+                                                                <button className="btn btn-danger" onClick={() => list.remove(d.id)}>Delete</button>
+                                                                <button className="btn btn-primary" onClick={() => navigate(`/customersedit/${d.id}`)}>Edit</button>
                                                             </td>
                                                         </tr>
                                                     )}

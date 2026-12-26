@@ -1,94 +1,21 @@
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import Footer from '../Footer'
-import Menu from '../Menu'
+import React, { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useForm, useOptions } from '../hooks';
 
-export default function Booking_view ()
-{
+export default function Booking_view () {
+    const [msg, setmsg] = useState('');
     const navigate = useNavigate();
-    const p = useParams();
-    const [customers, setcustomers] = useState([{ name: '', id: '' }]);
-    const [customerid, setcustomerid] = useState('');
-    const [vehicles, setvehicles] = useState([{ name: '', id: '' }]);
-    const [vehicleid, setvehicleid] = useState('');
-    const [drivers, setdrivers] = useState([{ name: '', id: '' }]);
-    const [driverid, setdriverid] = useState('');
-    const [type, settype] = useState('');
-    const [startlocation, setstartlocation] = useState('');
-    const [endlocation, setendlocation] = useState('');
-    const [startdate, setstartdate] = useState('');
-    const [enddate, setenddate] = useState('');
-    const [aproxkm, setaproxkm] = useState('');
-    const [amount, setamount] = useState('');
-    const [status, setstatus] = useState('');
-    useEffect(() =>
-    {
-        axios.post(`${API_URL}/Tauhid/editbooking`, {
-            id: p.id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response)
-        {
-            let data = response.data;
-            setcustomerid(data.booking.customer_id)
-            setvehicleid(data.booking.vehicle_id)
-            setdriverid(data.booking.driver_id)
-            settype(data.booking.type)
-            setstartlocation(data.booking.start_location)
-            setendlocation(data.booking.end_location)
-            setstartdate(data.booking.start_date)
-            setenddate(data.booking.end_date)
-            setaproxkm(data.booking.aprox_km)
-            setamount(data.booking.amount)
-            setstatus(data.booking.status)
+    const { id } = useParams();
+    const customers = useOptions('/customers', setmsg);
+    const vehicles = useOptions('/vehicles', setmsg);
+    const drivers = useOptions('/drivers', setmsg);
+    const form = useForm('/bookings',
+        { customer_id: '', vehicle_id: '', driver_id: '', type: '', start_location: '', end_location: '', start_date: '', end_date: '', approx_km: '', amount: '', status: '' },
+        { id, notify: setmsg },
+    );
 
-        });
-        getCustomer();
-        getVehicle();
-        getDriver();
-    }, []);
-    const getCustomer = () =>
-    {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Tauhid/getCustomer`,
-            responseType: 'json'
-        }).then(function (response)
-        {
-            setcustomers(response.data.customer)
-        });
-    }
-    const getVehicle = () =>
-    {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Tauhid/getVehicle`,
-            responseType: 'json'
-        }).then(function (response)
-        {
-            setvehicles(response.data.vehicle)
-        });
-    }
-    const getDriver = () =>
-    {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Tauhid/getDriver`,
-            responseType: 'json'
-        }).then(function (response)
-        {
-            setdrivers(response.data.driver)
-        });
-    }
-    const back = () =>
-    {
-        navigate('/bookinglist')
-    }
     return (
         <>
             <div className="hold-transition sidebar-mini">
@@ -120,13 +47,13 @@ export default function Booking_view ()
                                                 <h3 className="card-title">Booking Form</h3>
                                             </div>
                                             {/* <!-- /.card-header --> */ }
-                                            {/* <!-- form start --> */ }
                                             <div className="card-body">
+{msg && <h4>{msg}</h4>}
                                                 <div className='row'>
                                                     <div className='col-md-4'>
                                                         <div className="form-group">
                                                             <label>Customer</label>
-                                                            <select className='form-control' onChange={ (e) => setcustomerid(e.target.value) } value={ customerid } disabled>
+                                                            <select {...form.field('customer_id')} className='form-control' disabled>
                                                                 <option value=''>Select Customer</option>
 
                                                                 { customers.map((d, i) =>
@@ -139,7 +66,7 @@ export default function Booking_view ()
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Vehicle</label>
-                                                            <select className='form-control' onChange={ (e) => setvehicleid(e.target.value) } value={ vehicleid } disabled>
+                                                            <select {...form.field('vehicle_id')} className='form-control' disabled>
                                                                 <option value=''>Select Vehicle</option>
 
                                                                 { vehicles.map((d, i) =>
@@ -152,7 +79,7 @@ export default function Booking_view ()
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Driver</label>
-                                                            <select className='form-control' onChange={ (e) => setdriverid(e.target.value) } value={ driverid } disabled>
+                                                            <select {...form.field('driver_id')} className='form-control' disabled>
                                                                 <option value=''>Select Driver</option>
 
                                                                 { drivers.map((d, i) =>
@@ -165,51 +92,51 @@ export default function Booking_view ()
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Type</label><br />
-                                                            <div className="form-control" onChange={ (e) => settype(e.target.value) } value={ type } >
-                                                                { (type == 'single') ? <input type="radio" value="Single" checked disabled/> : <input type="radio" value="Single" disabled/> }Single
+                                                            <div className="form-control">
+                                                                <input {...form.radio('type', 'single')} disabled />Single
 
-                                                                { (type == 'round') ? <input type="radio" value="Round" checked disabled/> : <input type="radio" value="Round" disabled/> }Round
+                                                                <input {...form.radio('type', 'round')} disabled />Round
                                                             </div>
                                                         </div>
                                                     </div>
                                                     <div className='col-md-4'>
                                                         <div className="form-group">
                                                             <label>Start Location</label>
-                                                            <input type="text" className="form-control" onChange={ (e) => setstartlocation(e.target.value) } value={ startlocation } disabled/>
+                                                            <input {...form.field('start_location')} type="text" className="form-control" disabled />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>End Location</label>
-                                                            <input type="text" className="form-control" onChange={ (e) => setendlocation(e.target.value) } value={ endlocation } disabled/>
+                                                            <input {...form.field('end_location')} type="text" className="form-control" disabled />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Start Date</label>
-                                                            <input type="datetime-local" className="form-control" onChange={ (e) => setstartdate(e.target.value) } value={ startdate } disabled/>
+                                                            <input {...form.field('start_date')} type="datetime-local" className="form-control" disabled />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>End Date</label>
-                                                            <input type="datetime-local" className="form-control" onChange={ (e) => setenddate(e.target.value) } value={ enddate } disabled/>
+                                                            <input {...form.field('end_date')} type="datetime-local" className="form-control" disabled />
                                                         </div>
                                                     </div>
                                                     <div className='col-md-4'>
                                                         <div className="form-group">
                                                             <label>Approx. Km</label>
-                                                            <input type="text" className="form-control" onChange={ (e) => setaproxkm(e.target.value) } value={ aproxkm } disabled/>
+                                                            <input {...form.field('approx_km')} type="text" className="form-control" disabled />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Amount</label>
-                                                            <input type="text" className="form-control" onChange={ (e) => setamount(e.target.value) } value={ amount } disabled/>
+                                                            <input {...form.field('amount')} type="text" className="form-control" disabled />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Status</label>
-                                                            <div className="" onChange={ (e) => setstatus(e.target.value) } value={ status }>
-                                                                { (status == 'yet to start') ? <input type="radio" value="yet to start" checked disabled/> : <input type="radio" value="yet to start" disabled/> }Yet to Start
-                                                                { (status == 'completed') ? <input type="radio" value="completed" checked disabled/> : <input type="radio" value="completed" disabled/> }Completed
-                                                                { (status == 'on going') ? <input type="radio" value="on going" checked disabled/> : <input type="radio" value="on going" disabled/> }On Going
-                                                                { (status == 'cancelled') ? <input type="radio" value="cancelled" checked disabled/> : <input type="radio" value="cancelled" disabled/> }Cancelled
+                                                            <div className="">
+                                                                <input {...form.radio('status', 'yet to start')} disabled />Yet to Start
+                                                                <input {...form.radio('status', 'completed')} disabled />Completed
+                                                                <input {...form.radio('status', 'on going')} disabled />On Going
+                                                                <input {...form.radio('status', 'cancelled')} disabled />Cancelled
                                                             </div>
                                                         </div>
                                                         <div className="card-footer">
-                                                            <button type="submit" className="btn btn-primary" onClick={ back }>Go Back</button>
+                                                            <button type="submit" className="btn btn-primary" onClick={ () => navigate('/bookinglist') }>Go Back</button>
                                                         </div>
                                                     </div>
                                                 </div>

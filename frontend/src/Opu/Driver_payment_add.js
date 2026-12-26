@@ -1,58 +1,13 @@
-import React, { useState, useEffect } from 'react'
-import Menu from '../Menu'
-import Footer from '../Footer'
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { API_URL } from '../api';
+import React, { useState } from 'react';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useForm, useOptions } from '../hooks';
 
 export default function Driver_payment_add() {
-    const [drivers, setdrivers] = useState([{ name: '', id: '' }]);
-    const [driverid, setdriverid] = useState('');
-    const [transdate, settransdate] = useState('');
-    const [amount, setamount] = useState('');
-    const [remarks, setremarks] = useState('');
-    const navigate = useNavigate();
-    useEffect(() =>
-    {
-        let token = localStorage.getItem('token')
-        if (token == null)
-        {
-            navigate("/");
-        };
-        getDriver();
-    }, []);
-    const getDriver = () =>
-    {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Opu/getDriver`,
-            responseType: 'json'
-        }).then(function (response)
-        {
-            setdrivers(response.data.driver)
-        });
-    };
-    const save = () =>
-    {
-        axios.post(`${API_URL}/Opu/adddriverpayment`, {
-            driver_id: driverid,
-            trans_date: transdate,
-            amount: amount,
-            remarks: remarks
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response)
-        {
-            let data = response.data;
-            setdriverid('')
-            settransdate('')
-            setamount('')
-            setremarks('')
-        })
-    }
+    const [msg, setmsg] = useState('');
+    const drivers = useOptions('/drivers', setmsg);
+    const form = useForm('/driver-payments', { driver_id: '', trans_date: '', amount: '', remarks: '' }, { notify: setmsg });
+
     return (
         <>
             <div className="hold-transition sidebar-mini">
@@ -84,21 +39,13 @@ export default function Driver_payment_add() {
                                                 <h3 className="card-title">Payment Form</h3>
                                             </div>
                                             {/* <!-- /.card-header --> */}
-                                            {/* <!-- form start --> */}
                                             <div className="card-body">
+{msg && <h4>{msg}</h4>}
                                                 <div className=''>
                                                     <div className=''>
-                                                        {/* <div className="form-group">
-                                                            <label>Customer</label>
-                                                            
-                                                        </div>
-                                                        <div className="form-group">
-                                                            <label>Vehicle</label>
-                                                            
-                                                        </div> */}
                                                         <div className="form-group">
                                                             <label>Driver</label>
-                                                            <select className='form-control' onChange={ (e) => setdriverid(e.target.value) }>
+                                                            <select {...form.field('driver_id')} className='form-control'>
                                                                 <option value=''>Select Driver</option>
 
                                                                 { drivers.map((d, i) =>
@@ -109,47 +56,27 @@ export default function Driver_payment_add() {
                                                                 }) }
                                                             </select>
                                                         </div>
-                                                        {/* <div className="form-group">
-                                                            <label>Type</label><br />
-                                                            
-                                                        </div> */}
                                                     </div>
                                                     <div className=''>
                                                         <div className="form-group">
                                                             <label>Transportation Date</label>
-                                                            <input type="date" className="form-control" onChange={ (e) => settransdate(e.target.value) } value={ transdate }/>
+                                                            <input {...form.field('trans_date')} type="date" className="form-control" />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Amount</label>
-                                                            <input type="text" className="form-control" onChange={ (e) => setamount(e.target.value) } value={ amount }/>
+                                                            <input {...form.field('amount')} type="text" className="form-control" />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Remarks</label>
-                                                            <textarea className="form-control" rows="3" onChange={ (e) => setremarks(e.target.value) } value={ remarks } placeholder="Enter ..."></textarea>
+                                                            <textarea {...form.field('remarks')} className="form-control" rows="3" placeholder="Enter ..."></textarea>
                                                         </div>
-                                                        {/* <div className="form-group">
-                                                            <label>End Date</label>
-                                                            
-                                                        </div> */}
                                                     </div>
                                                     <div className=''>
-                                                        {/* <div className="form-group">
-                                                            <label>Approx. Km</label>
-                                                            
-                                                        </div>
-                                                        <div className="form-group">
-                                                            <label>Amount</label>
-                                                            
-                                                        </div>
-                                                        <div className="form-group">
-                                                            <label>Status</label>
-                                                            
-                                                        </div> */}
 
                                                         {/* <!-- /.card-body --> */}
 
                                                         <div className="card-footer">
-                                                            <button type="submit" className="btn btn-primary" onClick={ save }>Submit</button>
+                                                            <button type="submit" className="btn btn-primary" onClick={ form.save }>Submit</button>
                                                         </div>
                                                     </div>
                                                 </div>

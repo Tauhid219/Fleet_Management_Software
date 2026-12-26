@@ -1,133 +1,18 @@
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import Footer from '../Footer'
-import Menu from '../Menu'
+import React, { useState } from 'react';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useForm, useOptions } from '../hooks';
 
-export default function Booking_add ()
-{
-    const [customers, setcustomers] = useState([{ name: '', id: '' }]);
-    const [customerid, setcustomerid] = useState('');
-    const [vehicles, setvehicles] = useState([{ name: '', id: '' }]);
-    const [vehicleid, setvehicleid] = useState('');
-    const [drivers, setdrivers] = useState([{ name: '', id: '' }]);
-    // const [driverid, setdriverid] = useState('');
-    const [type, settype] = useState('');
-    const [startlocation, setstartlocation] = useState('');
-    const [endlocation, setendlocation] = useState('');
-    const [startdate, setstartdate] = useState('');
-    const [enddate, setenddate] = useState('');
-    const [aproxkm, setaproxkm] = useState('');
-    const [amount, setamount] = useState('');
-    const [status, setstatus] = useState('');
-    const [ExistingBookings, setExistingBookings] = useState([]);
-    const navigate = useNavigate();
-    useEffect(() =>
-    {
-        let token = localStorage.getItem('token')
-        if (token == null)
-        {
-            navigate("/");
-        }
-        // axios({
-        //     method: 'get',
-        //     url: `${API_URL}/Tauhid/getCustomer`,
-        //     responseType: 'json'
-        // }).then(function (response)
-        // {
-        //     setcustomers(response.data.customer)
-        // });
-        getCustomer();
-        getVehicle();
-        getDriver();
-        getExistingBookings();
+export default function Booking_add () {
+    const [msg, setmsg] = useState('');
+    const customers = useOptions('/customers', setmsg);
+    const vehicles = useOptions('/vehicles', setmsg);
+    const drivers = useOptions('/drivers', setmsg);
+    const form = useForm('/bookings',
+        { customer_id: '', vehicle_id: '', driver_id: '', type: '', start_location: '', end_location: '', start_date: '', end_date: '', approx_km: '', amount: '', status: '' },
+        { notify: setmsg },
+    );
 
-    }, []);
-    const getCustomer = () =>
-    {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Tauhid/getCustomer`,
-            responseType: 'json'
-        }).then(function (response)
-        {
-            setcustomers(response.data.customer)
-        });
-    }
-    const getVehicle = () =>
-    {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Tauhid/getVehicle`,
-            responseType: 'json'
-        }).then(function (response)
-        {
-            setvehicles(response.data.vehicle)
-        });
-    }
-    const getDriver = () =>
-    {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Tauhid/getDriver`,
-            responseType: 'json'
-        }).then(function (response)
-        {
-            setdrivers(response.data.driver)
-        });
-    }
-    const getExistingBookings = () =>
-    {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Tauhid/getExistingBookings`,
-            responseType: 'json'
-        }).then(function (response)
-        {
-            setExistingBookings(response.data.booking)
-            console.log(ExistingBookings)
-        });
-    }
-    const save = () =>
-    {
-        axios.post(`${API_URL}/Tauhid/addbooking`, {
-            customer_id: customerid,
-            vehicle_id: vehicleid,
-            // driver_id: driverid,
-            type: type,
-            start_location: startlocation,
-            end_location: endlocation,
-            start_date: startdate,
-            end_date: enddate,
-            aprox_km: aproxkm,
-            amount: amount,
-            status: status
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response)
-        {
-            let data = response.data;
-            setcustomerid('')
-            setvehicleid('')
-            // setdriverid('')
-            settype('')
-            setstartlocation('')
-            setendlocation('')
-            setstartdate('')
-            setenddate('')
-            setaproxkm('')
-            setamount('')
-            setstatus('')
-        })
-
-    }
-    // const chk = () => {
-    //     console.log(customers)
-    // }
     return (
         <>
             <div className="hold-transition sidebar-mini">
@@ -159,13 +44,13 @@ export default function Booking_add ()
                                                 <h3 className="card-title">Booking Form</h3>
                                             </div>
                                             {/* <!-- /.card-header --> */ }
-                                            {/* <!-- form start --> */ }
                                             <div className="card-body">
+{msg && <h4>{msg}</h4>}
                                                 <div className='row'>
                                                     <div className='col-md-4'>
                                                         <div className="form-group">
                                                             <label>Customer</label>
-                                                            <select className='form-control' onChange={ (e) => setcustomerid(e.target.value) }>
+                                                            <select {...form.field('customer_id')} className='form-control'>
                                                                 <option value=''>Select Customer</option>
 
                                                                 { customers.map((d, i) =>
@@ -178,7 +63,7 @@ export default function Booking_add ()
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Vehicle</label>
-                                                            <select className='form-control' onChange={ (e) => setvehicleid(e.target.value) }>
+                                                            <select {...form.field('vehicle_id')} className='form-control'>
                                                                 <option value=''>Select Vehicle</option>
 
                                                                 { vehicles.map((d, i) =>
@@ -204,53 +89,53 @@ export default function Booking_add ()
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Type</label><br />
-                                                            <div className="form-control" onChange={ (e) => settype(e.target.value) } value={ type }>
-                                                                <input type="radio" value="Single" name="type" /> Single
-                                                                <input type="radio" value="Round" name="type" /> Round
+                                                            <div className="form-control">
+                                                                <input {...form.radio('type', 'single')} /> Single
+                                                                <input {...form.radio('type', 'round')} /> Round
                                                             </div>
                                                         </div>
                                                     </div>
                                                     <div className='col-md-4'>
                                                         <div className="form-group">
                                                             <label>Start Location</label>
-                                                            <input type="text" className="form-control" onChange={ (e) => setstartlocation(e.target.value) } value={ startlocation } />
+                                                            <input {...form.field('start_location')} type="text" className="form-control" />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>End Location</label>
-                                                            <input type="text" className="form-control" onChange={ (e) => setendlocation(e.target.value) } value={ endlocation } />
+                                                            <input {...form.field('end_location')} type="text" className="form-control" />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Start Date</label>
-                                                            <input type="datetime-local" className="form-control" onChange={(e) => setstartdate(e.target.value) } value={ startdate } />
+                                                            <input {...form.field('start_date')} type="datetime-local" className="form-control" />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>End Date</label>
-                                                            <input type="datetime-local" className="form-control" onChange={ (e) => setenddate(e.target.value) } value={ enddate } />
+                                                            <input {...form.field('end_date')} type="datetime-local" className="form-control" />
                                                         </div>
                                                     </div>
                                                     <div className='col-md-4'>
                                                         <div className="form-group">
                                                             <label>Approx. Km</label>
-                                                            <input type="text" className="form-control" onChange={ (e) => setaproxkm(e.target.value) } value={ aproxkm } />
+                                                            <input {...form.field('approx_km')} type="text" className="form-control" />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Amount</label>
-                                                            <input type="text" className="form-control" onChange={ (e) => setamount(e.target.value) } value={ amount } />
+                                                            <input {...form.field('amount')} type="text" className="form-control" />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>Status</label>
-                                                            <div className="" onChange={ (e) => setstatus(e.target.value) } value={ status }>
-                                                                <input type="radio" value="Yet to Start" name="status" /> Yet to Start &nbsp;
-                                                                <input type="radio" value="Completed" name="status" /> Completed &nbsp;
-                                                                <input type="radio" value="On Going" name="status" /> On Going &nbsp;
-                                                                <input type="radio" value="Cancelled" name="status" /> Cancelled &nbsp;
+                                                            <div className="">
+                                                                <input {...form.radio('status', 'yet to start')} /> Yet to Start &nbsp;
+                                                                <input {...form.radio('status', 'completed')} /> Completed &nbsp;
+                                                                <input {...form.radio('status', 'on going')} /> On Going &nbsp;
+                                                                <input {...form.radio('status', 'cancelled')} /> Cancelled &nbsp;
                                                             </div>
                                                         </div>
 
                                                         {/* <!-- /.card-body --> */ }
 
                                                         <div className="card-footer">
-                                                            <button type="submit" className="btn btn-primary" onClick={ save }>Submit</button>
+                                                            <button type="submit" className="btn btn-primary" onClick={ form.save }>Submit</button>
                                                         </div>
                                                     </div>
                                                 </div>

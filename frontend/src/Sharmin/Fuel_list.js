@@ -1,91 +1,16 @@
-import React, { useEffect, useState } from "react";
-import Footer from "../Footer";
-import Menu from "../Menu";
-// import Menu from "../menu/Menu";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import Pager from '../Pager';
+import { useList } from '../hooks';
 
-import axios from "axios";
-import { API_URL } from '../api';
-import { useNavigate } from "react-router-dom";
 export default function Fuel_list() {
+    const [msg, setmsg] = useState('');
     const navigate = useNavigate();
+    const list = useList('/fuels', setmsg);
 
-  const [vehicles, setvehicles] = useState([{ name: "", id: "" }]);
-  const [drivers, setdrivers] = useState([{ name: "", id: "" }]);
-  const [data, setList] = useState([]);
-  const [vehicle, setvehicle] = useState("");
-  const [driver, setdriver] = useState("");
-  const [date, setdate] = useState("");
-  const [meter, setmeter] = useState("");
-  const [qty, setqty] = useState("");
-  const [amount, setamount] = useState("");
-  const [remarks, setremarks] = useState("");
-  const [msg, setmsg] = useState("");
-  // const [type, settype] = useState("insert");
-  // const [fuelID, setid] = useState("");
-
-  const getFuel = () => {
-    axios({
-      method: "get",
-      url: `${API_URL}/Sharmin`,
-      responseType: "json",
-    }).then(function (response) {
-      setList(response.data.fuels);
-    });
-  };
-  useEffect(() => {
-    let token = localStorage.getItem("token");
-    if (token == null) {
-      navigate("/");
-    }
-    axios({
-      method: "get",
-      url: `${API_URL}/Sharmin/getVehicle`,
-      responseType: "json",
-    }).then(function (response) {
-      setvehicles(response.data.vehicle);
-    });
-    //--------driver-(admin)--------
-    axios({
-      method: "get",
-      url: `${API_URL}/Sharmin/getDriver`,
-      responseType: "json",
-    }).then(function (response) {
-      setdrivers(response.data.driver);
-    });
-    // getdata();
-    getFuel();
-  }, []);
-
-    //-----delete-------start
-    const deletefuel = (id) => {
-        axios
-          .post(
-            `${API_URL}/Sharmin/deletefuel`,
-            {
-              id: id,
-            },
-            {
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: localStorage.getItem("token"),
-              },
-            }
-          )
-          .then(function (response) {
-            let data = response.data;
-            setmsg(data.msg);
-            getFuel();
-          });
-      };
-      //-----delete-------end
-    
-      //--------edit start------
-       const editfuel = (id) => {
-       navigate("/Fuel_Edit/" + id);
-        };
-      //--------edit end-----
-  return (
-
+    return (
        <div className="hold-transition sidebar-mini">
       <div className="wrapper">
  <Menu/>
@@ -94,7 +19,6 @@ export default function Fuel_list() {
             <div className="container-fluid ">
               <div className="row mb-2 " >
                 <div className="col-sm-6 "  >
-                  {/* <h1 className="m-0 text-dark">Add Fuel</h1> */}
                 </div>
                 <div className="col-sm-6">
                   <ol className="breadcrumb float-sm-right">
@@ -134,12 +58,12 @@ export default function Fuel_list() {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.map((d, i) => (
+                    {list.rows.map((d, i) => (
                       <tr key={i}>
-                        <td>{i + 1}</td>
+                        <td>{list.first + i}</td>
                         <td>{d.fill_date}</td>
-                        <td>{d.drivername}</td>
-                        <td>{d.vehiclename}</td>
+                        <td>{d.driver_name}</td>
+                        <td>{d.vehicle_name}</td>
                         <td>{d.qty}</td>
                         <td>{d.odometer}</td>
                         <td>{d.amount}</td>
@@ -148,13 +72,13 @@ export default function Fuel_list() {
                         <td>
                           <button
                             className="btn btn-success"
-                            onClick={() => editfuel(d.id)}  >
+                            onClick={() => navigate(`/fuel_edit/${d.id}`)}  >
                             <i class="fa fa-edit"></i>
                           </button>
                           &nbsp;&nbsp;
                           <button
                             className="btn btn-danger"
-                            onClick={() => deletefuel(d.id)}
+                            onClick={() => list.remove(d.id)}
                           >
                             <i class="fa fa-trash"></i>
                           </button>
@@ -163,7 +87,7 @@ export default function Fuel_list() {
                     ))}
                   </tbody>
                 </table>
-                {/* </div> */}
+<Pager {...list.pager} />
               </div>
             </div>
           </section>

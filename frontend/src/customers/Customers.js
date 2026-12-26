@@ -1,104 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Menu from '../Menu';
 import Footer from '../Footer';
-
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { API_URL } from '../api';
+import { useForm, useRedirect } from '../hooks';
 
 const Customers = () => {
-    const navigate = useNavigate();
-    const [data, setList] = useState([]);
-    const [admin, setadmin] = useState([]);
-    const [role, setrole] = useState('');
-    const [name, setname] = useState('');
-    const [phone, setphone] = useState('');
-    const [email, setemail] = useState('');
-    const [password, setpassword] = useState('');
-    const [address, setaddress] = useState('');
-    const [status, setstatus] = useState('');
     const [msg, setmsg] = useState('');
-    const [type, settype] = useState('insert');
-    const [userID, setid] = useState('');
-
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Customers`,
-            responseType: 'json'
-        }).then(function (response) {
-            setList(response.data.list)
-        });
-    }
-
-    useEffect(() => {
-        getdata()
-    }, []);
-
-    const getCustomer = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Customers/getCustomer`,
-            responseType: 'json'
-        }).then(function (response) {
-            setadmin(response.data.admin)
-        });
-    }
-    useEffect(() => {
-        getCustomer()
-    }, []);
-
-    const save = () => {
-
-        axios.post(`${API_URL}/Customers/addcustomers`, {
-            // role: role,
-            name: name,
-            phone: phone,
-            email: email,
-            password: password,
-            address: address,
-            status: status,
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg)
-            setrole('')
-            setname('')
-            setphone('')
-            setemail('')
-            setpassword('')
-            setaddress('')
-            setstatus('')
-            setTimeout(() => setmsg(''), 5000)
-            getdata()
-            setTimeout(() => navigate('/customers_management') )
-        })
-    }
-
-
-    const deletecustomers = (id) => {
-        axios.post(`${API_URL}/Customers/deletecustomers`, {
-            id: id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg)
-            getdata()
-        })
-    }
-
-    const editcustomers = (id) => {
-        navigate('/customersedit/' + id)
-
-    }
+    const redirect = useRedirect();
+    const form = useForm('/customers',
+        { name: '', phone: '', email: '', address: '', status: '' },
+        { notify: setmsg, onSaved: () => redirect('/customers_management') },
+    );
 
     return (
         <div className="hold-transition sidebar-mini">
@@ -135,51 +46,34 @@ const Customers = () => {
                                             <table className='table table-bordered'>
                                                 <tbody>
 
-                                                    {/* <tr>
-                                                        <th>Role</th>
-                                                        <td>
-                                                            <select onChange={(e) => setrole(e.target.value)} className='form-control' >
-                                                                <option value=''>Select Role</option>
-
-                                                                <option value='admin'>Admin</option>
-                                                                <option value='users'>Users</option>
-                                                                <option value='drivers'>Drivers</option>
-
-                                                            </select>
-                                                        </td>
-                                                    </tr> */}
                                                     <tr>
                                                         <th>Name</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setname(e.target.value)} value={name} required/></td>
+                                                        <td><input {...form.field('name')} type='text' className='form-control' required /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Phone</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setphone(e.target.value)} value={phone} required /></td>
+                                                        <td><input {...form.field('phone')} type='text' className='form-control' required /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Email</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setemail(e.target.value)} value={email} required /></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th>Password</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setpassword(e.target.value)} value={password} required /></td>
+                                                        <td><input {...form.field('email')} type='text' className='form-control' required /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Address</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setaddress(e.target.value)} value={address} required /></td>
+                                                        <td><input {...form.field('address')} type='text' className='form-control' required /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Status</th>
                                                         <td>
 
-                                                            Active<input type="radio" onChange={(e) => setstatus(e.target.value)} name="status" value="Active" />
+                                                            Active<input {...form.radio('status', 'active')} />
 
-                                                            InActive<input type="radio" onChange={(e) => setstatus(e.target.value)} name="status" value="InActive" />
+                                                            InActive<input {...form.radio('status', 'inactive')} />
                                                         </td>
 
                                                     </tr>
                                                     <tr>
-                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save} /></td>
+                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>

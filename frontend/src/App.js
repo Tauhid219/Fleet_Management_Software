@@ -1,5 +1,5 @@
 import './App.css';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import Login from './Login';
 import Dashboard from './Dashboard';
 import List from './users/List';
@@ -15,6 +15,8 @@ import Fuel_Edit from './Sharmin/Fuel_Edit';
 import Fuel_list from './Sharmin/Fuel_list';
 import Vendorlist from './Vendors/Vendorlist';
 import Edit_vandor from './Vendors/Edit_vandor';
+import VendorPayments from './Vendors/VendorPayments';
+import VendorPaymentEdit from './Vendors/VendorPaymentEdit';
 import Booking_add from './Tauhid/Booking_add';
 import Booking_list from './Tauhid/Booking_list';
 import Booking_edit from './Tauhid/Booking_edit';
@@ -54,12 +56,17 @@ import Parts_stock_in from './Ashraf/Parts_stock_in';
 import EditParts from './Ashraf/EditParts'
 
 
+// Pages for a signed-in admin. The API checks the token itself; this only avoids an empty page.
+function SignedIn() {
+  return localStorage.getItem('token') ? <Outlet/> : <Navigate to='/' replace/>;
+}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path='/' element={<Login/>}/>
+        <Route element={<SignedIn/>}>
         <Route path='/dashboard' element={<Dashboard/>}/>
         <Route path='/admin' element={<List/>}/>
         <Route path='/edit/:id' element={<Edit/>}/>
@@ -77,6 +84,8 @@ function App() {
 
         <Route path='/vendor' element={<Vendorlist/>}/>
         <Route path='/editvendors/:id' element={<Edit_vandor/>}/>
+        <Route path='/vendorpayments' element={<VendorPayments/>}/>
+        <Route path='/vendorpaymentedit/:id' element={<VendorPaymentEdit/>}/>
 
         <Route path='/bookingadd' element={<Booking_add/>}/>
         <Route path='/bookinglist' element={<Booking_list/>}/>
@@ -113,7 +122,7 @@ function App() {
 
         <Route path='/parts_stock_in' element={<Parts_stock_in/>}/>
         <Route path='/editPartsin/:id' element={<EditParts/>}/>
-
+        </Route>
       </Routes>
     </BrowserRouter>
   );

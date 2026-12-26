@@ -1,16 +1,8 @@
-import React,{useEffect} from 'react';
-import { useNavigate } from 'react-router-dom';
+import React from 'react';
 import Footer from './Footer';
 import Menu from './Menu';
 
 const Dashboard = () => {
-    const navigate=useNavigate();
-    useEffect(() => {
-        let token=localStorage.getItem('token')
-        if(token==null){
-          navigate("/");
-        }
-      }, []);
     return (
         <div className="hold-transition sidebar-mini">
             <div className="wrapper">

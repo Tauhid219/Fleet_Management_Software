@@ -1,51 +1,17 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import Menu from "../Menu";
-import Footer from "../Footer";
-import axios from "axios";
-import { API_URL } from '../api';
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useForm, useRedirect } from '../hooks';
+
 const Parts_edit = () => {
-    const navigate = useNavigate();
-    const p = useParams();
-    const [name, setname] = useState('');
-    const [details, setdetails] = useState('');
-    const [status, setstatus] = useState('');
     const [msg, setmsg] = useState('');
-    useEffect(() => {
-        axios.post(`${API_URL}/Partsmanage/edit_parts`, {
-            id: p.id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setname(data.parts.name)
-            setdetails(data.parts.details)
-            setstatus(data.parts.status)
-
-        })
-    }, []);
-
-    const save = () => {
-        axios.post(`${API_URL}/Partsmanage/update_parts`, {
-            name: name,
-            details: details,
-            status: status,
-            id: p.id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            navigate('/parts')
-
-        })
-
-    }
+    const { id } = useParams();
+    const redirect = useRedirect();
+    const form = useForm('/parts',
+        { name: '', details: '', status: '' },
+        { id, notify: setmsg, onSaved: () => redirect('/parts') },
+    );
 
     return (
         <>
@@ -83,31 +49,23 @@ const Parts_edit = () => {
                                                     <tbody>
                                                         <tr>
                                                             <th>Name</th>
-                                                            <td><input type='text' className='form-control' onChange={(e) => setname(e.target.value)} value={name} /></td>
+                                                            <td><input {...form.field('name')} type='text' className='form-control' /></td>
                                                         </tr>
                                                         <tr>
                                                             <th>Details</th>
-                                                            <td><input type='text' className='form-control' onChange={(e) => setdetails(e.target.value)} value={details} /></td>
+                                                            <td><input {...form.field('details')} type='text' className='form-control' /></td>
                                                         </tr>
                                                         <tr>
                                                             <th>Status</th>
                                                             <td>
-                                                                {(status == 'Active') ? <>
-                                                                    <input type='radio' name='status' onChange={(e) => setstatus(e.target.value)} value={'Active'} checked /> Active
-                                                                </> : <>
-                                                                    <input type='radio' name='status' onChange={(e) => setstatus(e.target.value)} value={'Active'} /> Active
-                                                                </>}
+                                                                <input {...form.radio('status', 'active')} /> Active
 
-                                                                {(status == 'Inactive') ? <>
-                                                                    <input type='radio' name='status' onChange={(e) => setstatus(e.target.value)} value={'Inactive'} checked /> Inactive
-                                                                </> : <>
-                                                                    <input type='radio' name='status' onChange={(e) => setstatus(e.target.value)} value={'Inactive'}  /> Inactive
-                                                                </>}
+                                                                <input {...form.radio('status', 'inactive')} /> Inactive
 
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save} /></td>
+                                                            <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>

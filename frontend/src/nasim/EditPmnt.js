@@ -1,94 +1,18 @@
-import Menu from "../Menu";
-import Footer from "../Footer";
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { API_URL } from '../api';
-import { useNavigate, useParams } from "react-router-dom";
-
-
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useForm, useOptions, useRedirect } from '../hooks';
 
 export default function EditPmnt() {
-
-    const [Vnm, setVehi] = useState([]);
-    const [carID, setcarID] = useState('');
-    const [inExid, setinExid] = useState('');
-    const [Vname, setVehiNM] = useState(0);
-    const [Vdate, seteDate] = useState('');
-    const [amnt, setAmnt] = useState('');
-    const [rmRk, setRmrk] = useState('');
-    const [typ_e, setType] = useState('');
     const [msg, setmsg] = useState('');
-    const q = useParams();
-    // console.log(q);
-    const navigate = useNavigate();
-
-    useEffect(() => {
-        axios.post(`${API_URL}/Payment_c/getPerId`, {
-            id: q.id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let vehicleId = response.data.income_expense.vehicle_id;
-            setcarID(vehicleId);
-            setinExid(response.data.income_expense.id);
-            setType(response.data.income_expense.type);
-            seteDate(response.data.income_expense.trans_date);
-            setAmnt(response.data.income_expense.amount);
-            setRmrk(response.data.income_expense.remarks);
-            console.log(response.data.income_expense);
-        }
-        )
-    }, []);
-
-
-    // -------- Part for Name
-
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Payment_c/VehicleName`,
-            responseType: 'json'
-        }).then(function (response) {
-            let VnmN = response.data.vehicl;
-            setVehi(VnmN);
-
-        });
-    }
-
-    useEffect(() => {
-        getdata();
-    }, []);
-
-    // -------- /Part for Name
-
-    const update = () => {
-        axios.post(`${API_URL}/Payment_c/saveUpdate`, {
-            id:inExid,
-            vehicle_id: carID,
-            trans_date: Vdate,
-            amount: amnt,
-            remarks: rmRk,
-            type: typ_e
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg);
-            setVehiNM(data.msg);
-            // seteDate('');
-            // setRmrk('');
-            // setAmnt('');
-            // setType('');
-            navigate("/payment");
-        })
-    }
-
+    const { id } = useParams();
+    const redirect = useRedirect();
+    const vehicles = useOptions('/vehicles', setmsg);
+    const form = useForm('/income-expenses',
+        { vehicle_id: '', trans_date: '', amount: '', remarks: '', type: '' },
+        { id, notify: setmsg, onSaved: () => redirect('/payment') },
+    );
 
     return (
         <div className="hold-transition sidebar-mini">
@@ -128,9 +52,9 @@ export default function EditPmnt() {
                                                     <tr>
                                                         <th>Vehicle Name</th>
                                                         <td>
-                                                            <select className='form-control' onChange={(e) => setcarID(e.target.value)} value={carID} >
+                                                            <select {...form.field('vehicle_id')} className='form-control'>
                                                                 {
-                                                                    Vnm.map((d, i) => {
+                                                                    vehicles.map((d, i) => {
                                                                         return (
                                                                             <option value={d.id} key={i}  > {d.name} </option>
                                                                         )
@@ -142,36 +66,29 @@ export default function EditPmnt() {
                                                     </tr>
                                                     <tr>
                                                         <th>Transjection date</th>
-                                                        <td><input type='date' className='form-control' onChange={(e) => seteDate(e.target.value)} value={Vdate} /></td>
+                                                        <td><input {...form.field('trans_date')} type='date' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Amount</th>
-                                                        <td><input type='number' className='form-control' onChange={(e) => setAmnt(e.target.value)} value={amnt} /></td>
+                                                        <td><input {...form.field('amount')} type='number' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Remarks</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setRmrk(e.target.value)} value={rmRk} /></td>
+                                                        <td><input {...form.field('remarks')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Type</th>
                                                         <td>
-                                                            {(typ_e == 'income') ? <>
-                                                                <input type="radio" id="html" name="fav_language" value={'income'} onChange={(e) => setType(e.target.value)} checked /><label >Income</label> </> : <> <input type="radio" id="html" name="fav_language" value={'income'} onChange={(e) => setType(e.target.value)} /><label >Income</label> </>}
+                                                            <input {...form.radio('type', 'income')} id="html" /><label >Income</label>
 
-                                                            {(typ_e == 'expense')
-                                                                ? <>
-                                                                    <input type="radio" id="html" name="fav_language" value={'expense'} onChange={(e) => setType(e.target.value)} checked />
+                                                            <input {...form.radio('type', 'expense')} id="html" />
                                                                     <label >Expense</label><br />
-                                                                </>
-                                                                :
-                                                                <><input type="radio" id="html" name="fav_language" value={'expense'} onChange={(e) => setType(e.target.value)} /><label >Expense</label><br />
-                                                                </>}
 
 
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={update} /></td>
+                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>

@@ -1,81 +1,16 @@
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useState,useEffect } from 'react'
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Footer from '../Footer';
 import Menu from '../Menu';
- 
+import Footer from '../Footer';
+import FilePreview from '../FilePreview';
+import { useList } from '../hooks';
 
 export default function Vehicles() {
+    const [msg, setmsg] = useState('');
     const navigate = useNavigate();
-        const [data, setList] = useState([]);
-        const [selectedFile, setselectedFile] = useState('');
-        const [selecteddoct, setselecteddoct] = useState('');
-        const [title, settitle] = useState([{title: "",id: ""}]);
-        const [type_id, settype_id] = useState('');
-        const [name, setname] = useState('');
-        const [registration_no, setregistration_no] = useState('');
-        const [model, setmodel] = useState('');
-        const [chesis_no, setchesis_no] = useState('');
-        const [manufacture, setmanufacture] = useState('');
-        const [color, setcolor] = useState('');
-        const [expire_date, setexpire_date] = useState('');
-        // const [photo, setphoto] = useState('');
-        // const [documents, setdocuments] = useState('');
-        const [vehiclesID, setid] = useState('');
-        const [msg, setmsg] = useState('');
-        const getdata=()=>{
-              axios({
-                  method: 'get',
-                  url: `${API_URL}/Rubel`,
-                  responseType: 'json'
-              }).then(function (response) {
-                setList(response.data.type)
-            });
-        }
-        useEffect(() => {
-            let token = localStorage.getItem("token");
-            if(token == null){
-                navigate('/')
-            }
-            getdata()
-        }, []);
-        const deletevehicle = (id)=>{
-            axios.post(`${API_URL}/Rubel/deletevehicle`,{
-                id:id
+    const list = useList('/vehicles', setmsg);
 
-            },
-            {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': localStorage.getItem('token')
-                }
-            }).then(function (response) {
-                let data = response.data;
-                setmsg(data.setmsg);
-                setTimeout(()=>navigate('/vehicle'), 5000);
-                getdata()
-                 
-            })
-        }
-        const editvehicle=(id)=>{
-            // axios.post(`${API_URL}/Rubel/editvehicle`,{
-            //     id:id
-
-            // },
-            // {
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //         'Authorization': localStorage.getItem('token')
-            //     }
-            // }).then(function (response) {
-            //     let data = response.data;
-                 
-            // })
-            navigate('/editvehicle/'+id)
-          }
-        
-  return (
+    return (
     <>
     <div className="hold-transition sidebar-mini">
             <div className="wrapper">
@@ -125,22 +60,22 @@ export default function Vehicles() {
                                 </tr>
                             </thead>
                             <tbody>
-                                    {data.map((d,i)=>
+                                    {list.rows.map((d,i)=>
                                     <tr key={i}>
-                                        <td>{i+1}</td>
-                                        <td>{d.vehicle_title}</td>
+                                        <td>{list.first + i}</td>
+                                        <td>{d.vehicle_type.title}</td>
                                         <td>{d.registration_no}</td>
                                         <td>{d.name}</td>
                                         <td>{d.model}</td>
-                                        <td>{d.chesis_no}</td>
+                                        <td>{d.chassis_no}</td>
                                         <td>{d.manufacturer}</td>
                                         <td>{d.color}</td>
                                         <td>{d.expire_date}</td>
-                                        <td>{d.photo}</td>
-                                        <td>{d.documents}</td>
+                                        <td><FilePreview url={d.photo_url} width="100" /></td>
+                                        <td><FilePreview url={d.documents_url} width="100" /></td>
                                         <td>
-                                            <button onClick={()=>deletevehicle(d.id)} className="btn btn-xs btn-danger">Delete</button>
-                                            <button onClick={()=>editvehicle(d.id)} className="btn btn-xs btn-primary">Edit</button>
+                                            <button onClick={()=>list.remove(d.id)} className="btn btn-xs btn-danger">Delete</button>
+                                            <button onClick={()=>navigate(`/editvehicle/${d.id}`)} className="btn btn-xs btn-primary">Edit</button>
                                         </td>
                                     </tr>
                                 )}
@@ -165,9 +100,3 @@ export default function Vehicles() {
     </>
   )
 }
-
-
-
-
-
-

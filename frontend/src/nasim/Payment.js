@@ -1,137 +1,19 @@
-
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Footer from '../Footer';
 import Menu from '../Menu';
+import Footer from '../Footer';
+import Pager from '../Pager';
+import { useForm, useList, useOptions } from '../hooks';
 
 export default function Payment() {
-
-    const [Vnm, setVehi] = useState([]);
-    const [Vname, setVehiNM] = useState('');
-    const [email, seteDate] = useState('');
-    const [amnt, setAmnt] = useState('');
-    const [rmRk, setRmrk] = useState('');
-    const [typ_e, setType] = useState('');
     const [msg, setmsg] = useState('');
-
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Payment_c/VehicleName`,
-            responseType: 'json'
-        }).then(function (response) {
-            let VnmN = response.data.vehicl;
-            setVehi(VnmN)
-        });
-    }
-
-    useEffect(() => {
-        getdata();
-    }, []);
-
     const navigate = useNavigate();
-    useEffect(() => {
-        let token = localStorage.getItem('token')
-        if (token == null) {
-            navigate("/");
-        }
-    }, []);
-
-    const save = () => {
-        axios.post(`${API_URL}/Payment_c/saveVehi`, {
-
-            vehicle_id: Vname,
-            trans_date: email,
-            amount: amnt,
-            remarks: rmRk,
-            type: typ_e
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg);
-            setVehiNM(data.msg);
-            seteDate('');
-            setRmrk('');
-            setAmnt('');
-            setType('');
-            getPmnt();
-        })
-    }
-
-    const [pmnts, setPmnts] = useState([]);
-    const getPmnt = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Payment_c/pmntGet`,
-            responseType: 'json'
-        }).then(function (response) {            
-            let pmnt = response.data.pmnts;
-            setPmnts(pmnt);
-           console.log(pmnt);
-        });
-    }
-
-    useEffect(() => {
-        getPmnt();
-    }, []);
-
-
-    const deletePemnt = (id) => {
-        axios.post(`${API_URL}/Payment_c/deletPmnt`, {
-            id: id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg);
-            getPmnt();
-        })
-
-    }
-
-    // const editPemnt = (id) => {
-    //     axios.post(`${API_URL}/Payment_c/editPmnt`, {
-    //         id: id
-    //     }, {
-    //         headers: {
-    //             'Content-Type': 'application/json',
-    //             'Authorization': localStorage.getItem('token')
-    //         }
-    //     }).then(function (response) {
-    //         let data = response.data;
-    //         setmsg(data.msg)
-    //         getdata()
-    //     }
-    //     )
-
-    // }
-
-    const editPemnt = (id) => {
-        navigate('/editpay/' + id );
-        // setid(id)
-        // settype('update')
-        // axios.post(`${API_URL}/User/edituser`, {
-        //     id: id
-        // }, {
-        //     headers: {
-        //         'Content-Type': 'application/json',
-        //         'Authorization': localStorage.getItem('token')
-        //     }
-        // }).then(function (response) {
-        //     let data = response.data;
-        //     setname(data.user.name)
-        //     setemail(data.user.email)
-        // })
-    }
+    const vehicles = useOptions('/vehicles', setmsg);
+    const list = useList('/income-expenses', setmsg);
+    const form = useForm('/income-expenses',
+        { vehicle_id: '', trans_date: '', amount: '', remarks: '', type: '' },
+        { notify: setmsg, onSaved: list.reload },
+    );
 
     return (
         <div className="hold-transition sidebar-mini">
@@ -171,9 +53,9 @@ export default function Payment() {
                                                     <tr>
                                                         <th>Vehicle Name</th>
                                                         <td>
-                                                            <select className='form-control' onChange={(e) => setVehiNM(e.target.value)} value={Vname} >
+                                                            <select {...form.field('vehicle_id')} className='form-control'>
                                                                 <option value='' key=''>Select One</option>
-                                                                {Vnm.map((d, i) =>
+                                                                {vehicles.map((d, i) =>
                                                                     <option value={`${d.id}`} key={i} >{d.name} </option>
                                                                 )}
                                                             </select>
@@ -182,27 +64,25 @@ export default function Payment() {
                                                     </tr>
                                                     <tr>
                                                         <th>Transjection date</th>
-                                                        <td><input type='date' className='form-control' value="" onChange={(e) => seteDate(e.target.value)} value={email} /></td>
+                                                        <td><input {...form.field('trans_date')} type='date' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Amount</th>
-                                                        <td><input type='number' className='form-control' value="" onChange={(e) => setAmnt(e.target.value)} value={amnt} /></td>
+                                                        <td><input {...form.field('amount')} type='number' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Remarks</th>
-                                                        <td><input type='text' className='form-control' value="" onChange={(e) => setRmrk(e.target.value)} value={rmRk} /></td>
+                                                        <td><input {...form.field('remarks')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Type</th>
                                                         <td>
-                                                            {/* <input type="radio" id="html" name="fav_language" value={'income'} onChange={(e) => setType(e.target.value)} />
-                                                            <label >Income</label> */}
-                                                            <input type="radio" id="html" name="fav_language" value={'expense'} onChange={(e) => setType(e.target.value)} />
+                                                            <input {...form.radio('type', 'expense')} id="html" />
                                                             <label >Expense</label><br />
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save} /></td>
+                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -230,26 +110,27 @@ export default function Payment() {
                                                 </thead>
 
                                                 <tbody>
-                                                    {pmnts.map((d, i) =>
+                                                    {list.rows.map((d, i) =>
 
                                                         <tr key={i}>
-                                                            <td>{i + 1}</td>
-                                                            <td>{d.name}</td>
+                                                            <td>{list.first + i}</td>
+                                                            <td>{d.vehicle_name}</td>
                                                             <td>{d.trans_date}</td>
                                                             <td>{d.amount}</td>
                                                             <td>{d.remarks}</td>
                                                             <td>{d.type}</td>
                                                             <td>
-                                                                <button className='btn btn-primary btn-sm' onClick={() => editPemnt(d.id)}  > Edit</button>
+                                                                <button className='btn btn-primary btn-sm' onClick={() => navigate(`/editpay/${d.id}`)}  > Edit</button>
 
                                                             </td>
                                                             <td>
-                                                                <button className='btn btn-danger btn-sm' onClick={() => deletePemnt(d.id)}  > Delete</button>
+                                                                <button className='btn btn-danger btn-sm' onClick={() => list.remove(d.id)}  > Delete</button>
                                                             </td>
                                                         </tr>
                                                     )}
                                                 </tbody>
                                             </table>
+<Pager {...list.pager} />
 
                                         </div>
                                     </div>

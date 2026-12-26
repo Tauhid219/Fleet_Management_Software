@@ -1,114 +1,21 @@
-import React, { useEffect, useState } from "react";
-import Menu from "../Menu";
-// import Menu from "../menu/Menu";
-import Footer from "../Footer";
-import axios from "axios";
-import { API_URL } from '../api';
-import { useNavigate, useParams } from "react-router-dom";
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useForm, useOptions, useRedirect } from '../hooks';
 
 export default function Fuel_Edit() {
-  const navigate = useNavigate();
-  const p = useParams();
-  const [vehicles, setvehicles] = useState([{ name :"", id: "" }]);
-  const [drivers, setdrivers] = useState([{ name: "", id: "" }]);
+    const [msg, setmsg] = useState('');
+    const { id } = useParams();
+    const redirect = useRedirect();
+    const vehicles = useOptions('/vehicles', setmsg);
+    const drivers = useOptions('/drivers', setmsg);
+    const form = useForm('/fuels',
+        { vehicle_id: '', driver_id: '', fill_date: '', qty: '', odometer: '', amount: '', remarks: '' },
+        { id, notify: setmsg, onSaved: () => redirect('/fuel_list') },
+    );
 
-  const [vehicle, setvehicle] = useState("");
-  const [driver, setdriver] = useState("");
-  const [date, setdate] = useState("");
-  const [meter, setmeter] = useState("");
-  const [qty, setqty] = useState("");
-  const [amount, setamount] = useState("");
-  const [remarks, setremarks] = useState("");
-  const [msg, setmsg] = useState("");
-
-
-  
-  useEffect(() => {
-    ///--------vehicle-----
-    axios({
-      method: "get",
-      url: `${API_URL}/Sharmin/getVehicle`,
-      responseType: "json",
-    }).then(function (response) {
-      setvehicles(response.data.vehicle);
-    });
-    //--------driver-(admin)--------
-    axios({
-      method: "get",
-      url: `${API_URL}/Sharmin/getDriver`,
-      responseType: "json",
-    }).then(function (response) {
-      setdrivers(response.data.driver);
-    });
-    // --------edit start-----------
-    axios
-        .post(
-          `${API_URL}/Sharmin/editfuel`,
-          {
-            id: p.id,
-          },
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: localStorage.getItem("token"),
-            },
-          }
-        )
-       .then(function (response) {
-      let data = response.data;
-      console.log(data);
-      setvehicle(data.fuel.vehicle_id);
-      setdriver(data.fuel.driver_id);
-      setdate(data.fuel.fill_date);
-      setmeter(data.fuel.odometer);
-      setamount(data.fuel.amount);
-      setqty(data.fuel.qty);
-      setremarks(data.fuel.remarks);
-    });
-   
-    }, []);
-        //---------amount= Quantity (*) fixamount--------
-        // const to = () => {
-        //   if(qty==null){
-        //      setamount(0)
-        //   }else{
-        //   // setamount(parseInt(qty) - parseInt(meter));
-        //   setamount(parseInt(qty) * parseInt(110));
-        //   }
-      
-        // };
-      
-    //------------update start--------
-    const update = () => {
-      axios
-      .post(
-        `${API_URL}/Sharmin/updatefuel`,
-        {
-          vehicle_id: vehicle,
-          driver_id: driver,
-          fill_date: date,
-          qty: qty,
-          odometer: meter,
-          amount: amount,
-          remarks: remarks,
-          id: p.id,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: localStorage.getItem("token"),
-          },
-        }
-      )
-        .then(function (response) {
-          let data = response.data;
-          // console.log (data);
-          setmsg(data.msg);
-          setTimeout(() => navigate("/fuel_list"), 3000);
-        });
-    };
-
-  return (
+    return (
     <div className="hold-transition sidebar-mini">
       <div className="wrapper">
         <Menu />
@@ -143,12 +50,7 @@ export default function Fuel_Edit() {
                         Vechicle<span className="form-required">*</span>
                       </label>
                       <div className="form-group">
-                        <select
-                          className="form-control selectized form-required"
-                          name="vehicle"
-                          // required="true"
-                          onChange={(e) => setvehicle(e.target.value)}
-                        value={vehicle}>
+                        <select {...form.field('vehicle_id')} className="form-control selectized form-required">
                           <option value="">Select Vehicle</option>
 
                           {vehicles.map((d, i) => {
@@ -167,12 +69,7 @@ export default function Fuel_Edit() {
                           Added Driver
                           <span className="form-required">*</span>
                         </label>
-                        <select
-                          // required="true"
-                          className="form-control selectized"
-                          name="driver"
-                          onChange={(e) => setdriver(e.target.value)}
-                          value={driver} >
+                        <select {...form.field('driver_id')} className="form-control selectized">
                           <option value="">Select Driver</option>
                           {drivers.map((di, i) => (
                             <option value={di.id} key={i}>
@@ -188,15 +85,7 @@ export default function Fuel_Edit() {
                           Fill Date
                           <span className="form-required">*</span>
                         </label>
-                        <input
-                          type="date"
-                          // required="true"
-                          className="form-control datepicker"
-                          name="date"
-                          placeholder="Fuel Fill Date"
-                          onChange={(e) => setdate(e.target.value)}
-                          value={date}
-                        />
+                        <input {...form.field('fill_date')} type="date" className="form-control datepicker" placeholder="Fuel Fill Date" />
                       </div>
                     </div>
                     <div className="col-sm-6 col-md-3">
@@ -205,14 +94,7 @@ export default function Fuel_Edit() {
                           Quantity
                           <span className="form-required">*</span>
                         </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          name="qty"
-                          placeholder="Quantity"
-                          onChange={(e) => setqty(e.target.value)}
-                          value={qty}
-                        />
+                        <input {...form.field('qty')} type="text" className="form-control" placeholder="Quantity" />
                       </div>
                     </div>
                     <div className="col-sm-6 col-md-3">
@@ -221,14 +103,7 @@ export default function Fuel_Edit() {
                           Odometer Reading
                           <span className="form-required">*</span>
                         </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          name="meter"
-                          placeholder="Odometer Reading"
-                          onChange={(e) => setmeter(e.target.value)}
-                          value={meter}
-                        />
+                        <input {...form.field('odometer')} type="text" className="form-control" placeholder="Odometer Reading" />
                       </div>
                     </div>
                     <div className="col-sm-6 col-md-3">
@@ -236,46 +111,23 @@ export default function Fuel_Edit() {
                         <label className="form-label">
                           Amount<span className="form-required">*</span>
                         </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          name="amount"
-                          placeholder="Amount"
-                          onChange={(e) => setamount(e.target.value)}
-                          // onClick={to}
-                          value={amount}
-                        />
+                        <input {...form.field('amount')} type="text" className="form-control" placeholder="Amount" />
                       </div>
                     </div>
                     <div className="col-sm-6 col-md-6">
                       <div className="form-group">
                         <label className="form-label">Comment</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          name="remarks"
-                          placeholder="Fuel Comments"
-                          onChange={(e) => setremarks(e.target.value)}
-                          value={remarks}
-                        />
+                        <input {...form.field('remarks')} type="text" className="form-control" placeholder="Fuel Comments" />
                       </div>
                     </div>
                     <br />
-                    {/* <div className="col-sm-6 col-md-3">
-                    <div className="form-group">
-                     <label className="form-label">Need to add in expense?</label>
-                         <input className="form-control form-check-input" id="exp" name="exp" type="checkbox"/>
-                    </div>
-                  </div> */}
                   </div>
                 </div>
-                {/* <input type="hidden" id="v_created_date" name="v_created_date" value="2023-03-28 06:02:47"/>
-                 */}
                 <div className="modal-footer">
                   <button
                     type="submit"
                    
-                    onClick={update}
+                    onClick={form.save}
                     className="btn btn-primary"
                   >
                    Update Fuel

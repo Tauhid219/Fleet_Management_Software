@@ -1,90 +1,17 @@
-import React from 'react';
-import Footer from '../Footer';
-import Menu from '../Menu';
-import { useState, useEffect } from 'react';
-import axios from 'axios';
-import { API_URL } from '../api';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-
+import Menu from '../Menu';
+import Footer from '../Footer';
+import Pager from '../Pager';
+import { useForm, useList, useOptions } from '../hooks';
 
 const Stockout = () => {
-    const navigate=useNavigate();
-    const [id, setid] = useState('');
-    const [qty, setqty] = useState('');
-    const [date, setdate] = useState('');
     const [msg, setmsg] = useState('');
-    const [parts, setparts] = useState([]);
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Parts/get_parts`,
-            responseType: 'json'
-        }).then(function (response) {
-            setparts(response.data.list)
+    const navigate = useNavigate();
+    const parts = useOptions('/parts', setmsg);
+    const list = useList('/part-stock-outs', setmsg);
+    const form = useForm('/part-stock-outs', { part_id: '', qty: '', out_date: '' }, { notify: setmsg, onSaved: list.reload });
 
-        });
-    }
-    useEffect(() => {
-        getdata();
-    }, []);
-
-    const save = () => {
-
-        axios.post(`${API_URL}/Parts/add_stock_out`, {
-            
-            parts_id: id,
-            qty: qty,
-            out_date: date
-
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg)
-            setid('')
-            setqty('')
-            setdate('')
-            getparts()
-
-        })
-    }
-
-    const [stocklist, setstocklist] = useState([]);
-    const getparts = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Parts/get_stock_out`,
-            responseType: 'json'
-        }).then(function (response) {
-            setstocklist(response.data.stock_out)
-
-        });
-    }
-    useEffect(() => {
-        getparts()
-    }, []);
-
-    const deleteparts=(id)=>{
-        axios.post(`${API_URL}/Parts/deleteparts`, {
-            id: id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg)
-            getparts()
-        })
-    }
-    const editparts=(id)=>{
-        navigate('/editparts/'+id)
-    }
     return (
         <div className="hold-transition sidebar-mini">
             <div className="wrapper">
@@ -123,7 +50,7 @@ const Stockout = () => {
 
                                                         <th>Select item</th>
                                                         <td>
-                                                            <select className="form-control" onChange={(e) => setid(e.target.value)} value={id}>
+                                                            <select {...form.field('part_id')} className="form-control">
                                                                 <option value="">Select Parts</option>
                                                                 {parts.map((d, i) =>
                                                                     <option value={`${d.id}`} key={i}>{d.name}</option>
@@ -133,14 +60,14 @@ const Stockout = () => {
                                                     </tr>
                                                     <tr>
                                                         <th>Quantity</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setqty(e.target.value)} value={qty} /></td>
+                                                        <td><input {...form.field('qty')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Date</th>
-                                                        <td><input type='date' className='form-control' onChange={(e) => setdate(e.target.value)} value={date} /></td>
+                                                        <td><input {...form.field('out_date')} type='date' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
-                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save} /></td>
+                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -165,20 +92,21 @@ const Stockout = () => {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {stocklist.map((d,i) =>
+                                                    {list.rows.map((d,i) =>
                                                         <tr key={i}>
-                                                            <td>{i + 1}</td>
-                                                            <td>{d.name}</td>
+                                                            <td>{list.first + i}</td>
+                                                            <td>{d.part_name}</td>
                                                             <td>{d.qty}</td>
                                                             <td>{d.out_date}</td>
                                                             <td>
-                                                                <i className="fa-sharp fa-solid fa-trash btn btn-danger btn-sm" onClick={() => deleteparts(d.stockId)}></i>
-                                                                <i className="fa-sharp fa-solid fa-pen-to-square btn btn-success btn-sm" style={{marginLeft: '15px'}} onClick={() => editparts(d.stockId)}></i>
+                                                                <i className="fa-sharp fa-solid fa-trash btn btn-danger btn-sm" onClick={() => list.remove(d.id)}></i>
+                                                                <i className="fa-sharp fa-solid fa-pen-to-square btn btn-success btn-sm" style={{marginLeft: '15px'}} onClick={() => navigate(`/editparts/${d.id}`)}></i>
                                                             </td>
                                                         </tr>
                                                     )}
                                                 </tbody>
                                             </table>
+<Pager {...list.pager} />
 
                                         </div>
                                     </div>

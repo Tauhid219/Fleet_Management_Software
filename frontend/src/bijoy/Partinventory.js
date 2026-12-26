@@ -1,49 +1,16 @@
-import axios from 'axios';
-import { API_URL } from '../api';
-import React,{useEffect,useState} from 'react';
-import Footer from '../Footer';
-import Menu from '../Menu';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useOptions } from '../hooks';
 
 const Partinventory = () => {
+    const [msg, setmsg] = useState('');
     const navigate = useNavigate();
-    const [stock, setstock] = useState([]);
-    const [filterVal, setfilterVal] = useState('');
-    const [searchParts, setsearchParts] = useState([]);
-    const getparts = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Parts/get_stock`,
-            responseType: 'json'
-        }).then(function (response) {
-            // setstocklist(response.data.stock_out)
-            setstock(response.data.stock);
-            setsearchParts(response.data.stock);
+    const [search, setSearch] = useState('');
+    const parts = useOptions('/parts', setmsg);
+    const found = parts.filter((part) => part.name.toLowerCase().includes(search.toLowerCase()));
 
-        });
-    }
-    useEffect(() => {
-        getparts()
-    }, []);
-
-    const handleFilter=(e)=>{
-        if(e.target.value == ''){
-            setstock(searchParts)
-        }else{
-            const filterResult= searchParts.filter(d=>d.name.toLowerCase().includes(e.target.value.toLowerCase()));
-            if(filterResult.length > 0){
-                setstock(filterResult)
-            }else{
-                setstock([{"name" : "No parts available in this name"}])
-            }
-            
-        }
-        setfilterVal(e.target.value)
-
-    }
-    const detailPart=(id)=>{
-        navigate('/stock-details/' + id)
-    }
     return (
         <div className="hold-transition sidebar-mini">
             <div className="wrapper">
@@ -71,10 +38,11 @@ const Partinventory = () => {
                                 <div className="col-lg-12">
                                     <div className="card card-primary card-outline">
                                         <div className="card-header">
-                                            <input type="search" className="m-0 form-control col-lg-3" placeholder='Search parts here' onChange={(e)=>handleFilter(e)} value={filterVal}/>
+                                            <input type="search" className="m-0 form-control col-lg-3" placeholder='Search parts here' onChange={(e) => setSearch(e.target.value)} value={search}/>
                                         </div>
                                         <div className="card-body">
-                                            <table className='table table-striped table-bordered table-hover'>
+                                            {msg && <h4>{msg}</h4>}
+<table className='table table-striped table-bordered table-hover'>
                                                 <thead>
                                                     <tr>
                                                         <th>SL</th>
@@ -86,7 +54,7 @@ const Partinventory = () => {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {stock.map((d,i)=>
+                                                    {found.map((d,i)=>
                                                     <tr key={i}>
                                                         <td>{i+1}</td>
                                                         <td>{d.name}</td>
@@ -94,12 +62,13 @@ const Partinventory = () => {
                                                         <td>{d.stock}</td>
                                                         <td>{d.status}</td>
                                                         <td>
-                                                        <button type="button" class="btn btn-outline-info btn-sm" onClick={() => detailPart(d.id)}>Details</button>
+                                                        <button type="button" class="btn btn-outline-info btn-sm" onClick={() => navigate(`/stock-details/${d.id}`)}>Details</button>
                                                         </td>
                                                     </tr>
                                                     )}
 
-                                                </tbody>
+                                                {parts.length > 0 && found.length === 0 && <tr><td colSpan={6}>No parts available in this name</td></tr>}
+</tbody>
                                             </table>
 
                                         </div>

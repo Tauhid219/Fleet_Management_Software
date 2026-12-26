@@ -1,63 +1,15 @@
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, {useState,useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Menu from '../Menu';
 import Footer from '../Footer';
+import { useList } from '../hooks';
 
 export default function Type_list() {
-    const navigate = useNavigate();
-    const [data, setList] = useState([]);
-    const [title, settitle] = useState('');
     const [msg, setmsg] = useState('');
-    const [vehicle_typeID, setid] = useState('');
-    const getdata=()=>{
-        axios({
-            method: 'get',
-            url: `${API_URL}/Rubel/vehicle_type`,
-            responseType: 'json'
-          }).then(function (response) {
-                setList(response.data.list)
-            });
-    }
-    useEffect(() => {
-        getdata()
-    }, []);
-    const deletevehicle_type = (id)=>{
-        axios.post(`${API_URL}/Rubel/deletevehicle_type`,{
-            id:id
+    const navigate = useNavigate();
+    const list = useList('/vehicle-types', setmsg);
 
-        },
-        {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.setmsg);
-            setTimeout(()=>navigate('/typelist'), 5000);
-            getdata()
-             
-        })
-    }
-    const editvehicle_type=(id)=>{
-        // axios.post(`${API_URL}/Rubel/editvehicle_type`,{
-        //     id:id
-
-        // },
-        // {
-        //     headers: {
-        //         'Content-Type': 'application/json',
-        //         'Authorization': localStorage.getItem('token')
-        //     }
-        // }).then(function (response) {
-        //     let data = response.data;
-             
-        // })
-        navigate('/typeedit/'+id)
-      }
-  return (
+    return (
     <>
          <div className="hold-transition sidebar-mini">
             <div className="wrapper">
@@ -98,13 +50,13 @@ export default function Type_list() {
                                 </tr>
                             </thead>
                             <tbody>
-                            {data.map((d,i)=>
+                            {list.rows.map((d,i)=>
                                     <tr key={i}>
-                                        <td>{i+1}</td>
+                                        <td>{list.first + i}</td>
                                         <td>{d.title}</td>
                                         <td>
-                                            <button onClick={()=>deletevehicle_type(d.id)} className="btn btn-xs btn-danger">Delete</button>
-                                            <button onClick={()=>editvehicle_type(d.id)} className="btn btn-xs btn-primary">Edit</button>
+                                            <button onClick={()=>list.remove(d.id)} className="btn btn-xs btn-danger">Delete</button>
+                                            <button onClick={()=>navigate(`/typeedit/${d.id}`)} className="btn btn-xs btn-primary">Edit</button>
                                         </td>
                                     </tr>
                                 )}

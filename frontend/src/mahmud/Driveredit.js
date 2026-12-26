@@ -1,114 +1,20 @@
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import Menu from '../Menu';
 import Footer from '../Footer';
-import Menu from '../Menu'
+import FilePreview from '../FilePreview';
+import { useForm, useRedirect } from '../hooks';
 
 export default function Driveredit() {
-  const [id, setid] = useState('');
-  const [name, setname] = useState('');
-  // const [role, setrole] = useState('');
-  const [email, setemail] = useState('');
-  const [password, setpassword] = useState('');
-  const [phone, setphone] = useState('');
-  const [age, setage] = useState('');
-  const [license_no, setlicense_no] = useState('');
-  const [license_expire_date, setlicense_expire_date] = useState('');
-  const [experience, setexprience] = useState('');
-  const [joining_date, setjoiningdate] = useState('');
-  const [reference, setreference] = useState('');
-  const [address, setaddress] = useState('');
-  const [status, setstatus] = useState('');
-  const [photo, setphoto] = useState('');
-  const [documents, setdocument] = useState('');
-  const [msg, setmsg] = useState('');
-  const p = useParams();
-  const navigate = useNavigate();
-  useEffect(() => {
-    axios.post(`${API_URL}/Driver_controller/editdriver`, {
-      id: p.id
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': localStorage.getItem('token'),
-      },
-    }).then(function (response) {
-      let data = response.data;
-      console.log(data);
-      setname(data.user.name);
-      setemail(data.user.email);
-      setphone(data.user.phone);
-      setage(data.user.age);
-      setlicense_no(data.user.license_no);
-      setlicense_expire_date(data.user.license_expire_date);
-      setexprience(data.user.experience);
-      setjoiningdate(data.user.joining_date);
-      setreference(data.user.reference);
-      setaddress(data.user.address);
-      setstatus(data.user.status);
-      // setrole(data.user.role);
-      setphoto(data.user.photo);
-      setdocument(data.user.documents);
-      setid(data.user.admin_id);
-    });
-  }, []);
-  const update = () => {
-    const formdata = new FormData();
-    // formdata.append('admin_id',admin_id);
-    formdata.append('name', name);
-    formdata.append('email', email);
-    formdata.append('password', password);
-    // formdata.append('role',role);
-    formdata.append('phone', phone);
-    formdata.append('age', age);
-    formdata.append('license_no', license_no);
-    formdata.append('experience', experience);
-    formdata.append('license_expire_date', license_expire_date);
-    formdata.append('joining_date', joining_date);
-    formdata.append('reference', reference);
-    formdata.append('address', address);
-    formdata.append('status', status);
-    formdata.append('photo', photo);
-    formdata.append('documents', documents);
-    formdata.append('id', id);
-    axios.post(`${API_URL}/Driver_controller/updatedriver`, formdata)
-      .then((response) => response.data)
-      .then((data) => console.log(data));
-    // let data = response.data;
-    //   setmsg(data.msg)
-    setTimeout(() => navigate('/driverlist'), 5000);
+    const [msg, setmsg] = useState('');
+    const { id } = useParams();
+    const redirect = useRedirect();
+    const form = useForm('/drivers',
+        { name: '', email: '', phone: '', age: '', license_no: '', license_expire_date: '', experience: '', joining_date: '', reference: '', address: '', status: '', photo: '', documents: '' },
+        { id, files: ['photo', 'documents'], notify: setmsg, onSaved: () => redirect('/driverlist') },
+    );
 
-
-    // axios.post(`${API_URL}/Driver_controller/updatedriver`, {
-    //   role: role,
-    //   name: name,
-    //   email: email,
-    //   phone: phone,
-    //   age: age,
-    //   license_no: license_no,
-    //   license_expire_date: license_expire_date,
-    //   experience: experience,
-    //   joining_date: joining_date,
-    //   reference: reference,
-    //   address: address,
-    //   status: status,
-    //   photo: photo,
-    //   document: document,
-    //   id: p.id
-    // }, {
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     'Authorization': localStorage.getItem('token')
-    //   }
-    // }).then(function (response) {
-    //   let data = response.data;
-    //   setmsg(data.msg)
-    //   setTimeout(() => navigate('/driverlist'), 5000)
-
-    // })
-  }
-  return (<div className="hold-transition sidebar-mini">
+    return (<div className="hold-transition sidebar-mini">
     <div className="wrapper">
       <Menu />
       <div className="content-wrapper">
@@ -144,99 +50,76 @@ export default function Driveredit() {
                           <div className="col-6">
                             <div className="form-group">
 
-                              <input type="hidden" name="id" value={id} className="custom-file-input" id="exampleInputFile" onChange={(e) => setid(e.target.value)} />
 
                               <label for="exampleInputEmail1">Name</label>
-                              <input type="text" name="name" className="form-control" id="exampleInputEmail1" onChange={(e) => setname(e.target.value)} value={name} />
+                              <input {...form.field('name')} type="text" className="form-control" id="exampleInputEmail1" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">Email</label>
-                              <input type="text" name="email" className="form-control" id="exampleInputEmail1" onChange={(e) => setemail(e.target
-                                .value)} value={email} />
+                              <input {...form.field('email')} type="text" className="form-control" id="exampleInputEmail1" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">License Number</label>
-                              <input type="text" name="license_no" className="form-control" id="exampleInputEmail1" onChange={(e) => setlicense_no(e.target.value)} value={license_no} />
+                              <input {...form.field('license_no')} type="text" className="form-control" id="exampleInputEmail1" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">License Expire Date</label>
-                              <input type="text" name="license_expire_date" className="form-control" id="exampleInputEmail1" onChange={(e) => setlicense_expire_date(e.target.value)} value={license_expire_date} autocomplete="off" aria-invalid="false" />
-                            </div>
-                            <div className="form-group">
-                              <label for="exampleInputEmail1">Password</label>
-                              <input type="text" name="password" className="form-control" id="exampleInputEmail1" placeholder="Leave blank to keep the old password" onChange={(e) => setpassword(e.target.value)} value={password} />
+                              <input {...form.field('license_expire_date')} type="date" className="form-control" id="exampleInputEmail1" autocomplete="off" aria-invalid="false" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputFile">Document</label>
                               <div className="input-group">
                                 <div className="custom-file">
-                                  <input type="file" name="documents" className="custom-file-input" id="exampleInputFile" onChange={(e) => setdocument(e.target.files[0])} />
+                                  <input {...form.file('documents')} type="file" className="custom-file-input" id="exampleInputFile" />
                                   <label className="custom-file-label" for="exampleInputFile">Choose file</label>                                
                                 </div>                             
                               </div>
-                              <label for="exampleInputEmail1"><img src={`${API_URL}/uploads/${documents}`} alt="" height={50} weidth={50} /> </label>
+                              <label for="exampleInputEmail1"><FilePreview url={form.record?.documents_url} height={50} /> </label>
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">Status</label>
-                              {/* <input type="text" name="status" className="form-control" id="exampleInputEmail1" onChange={(e) => setstatus(e.target.value
-                              )} value={status} /> */}
 
-                              {(status == 'active') ? <>
-                                <input type="radio" name="status" className="" id="exampleInputEmail1" onChange={(e) => setstatus(e.target.value)} checked value='active' />
+                              <input {...form.radio('status', 'active')} className="" id="exampleInputEmail1" />
                                 <label> Active </label>
-                              </> : <>
-                                <input type="radio" name="status" className="" id="exampleInputEmail1" onChange={(e) => setstatus(e.target.value)} value='active' />
-                                <label>Active</label>
-                              </>
-                              }
 
-                              {(status == 'inactive') ? <>
-                                <input type="radio" name="status" className="" id="exampleInputEmail1" onChange={(e) => setstatus(e.target.value)} checked value='inactive' />
+                              <input {...form.radio('status', 'inactive')} className="" id="exampleInputEmail1" />
                                 <label> InActive </label>
-                              </> : <>
-                                <input type="radio" name="status" className="" id="exampleInputEmail1" onChange={(e) => setstatus(e.target.value)} value='inactive' />
-                                <label>InActive</label>
-                              </>
-                              }
-                              {/* <br></br>
-                              {(status == 'active') ? <>To Inactive Click on <strong>Inactive</strong> </> : <>To Active Click on <strong>Active</strong> </>} */}
                             </div>
                           </div>
                           <div className="col-6">
                             <div className="form-group">
                               <label for="exampleInputEmail1">Phone</label>
-                              <input type="text" name="phone" className="form-control" id="exampleInputEmail1" onChange={(e) => setphone(e.target
-                                .value)} value={phone} />
+                              <input {...form.field('phone')} type="text" className="form-control" id="exampleInputEmail1" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">Age</label>
-                              <input type="text" name="age" className="form-control" id="exampleInputEmail1" onChange={(e) => setage(e.target.value)} value={age} />
+                              <input {...form.field('age')} type="text" className="form-control" id="exampleInputEmail1" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">Exprience</label>
-                              <input type="text" name="experience" className="form-control" id="exampleInputEmail1" onChange={(e) => setexprience(e.target.value)} value={experience} />
+                              <input {...form.field('experience')} type="text" className="form-control" id="exampleInputEmail1" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">Joining Date</label>
-                              <input type="text" name="joining_date" className="form-control" id="exampleInputEmail1" onChange={(e) => setjoiningdate(e.target.value)} value={joining_date} />
+                              <input {...form.field('joining_date')} type="date" className="form-control" id="exampleInputEmail1" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">Reference</label>
-                              <input type="text" name="reference" className="form-control" id="exampleInputEmail1" onChange={(e) => setreference(e.target.value)} value={reference} />
+                              <input {...form.field('reference')} type="text" className="form-control" id="exampleInputEmail1" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputEmail1">Address </label>
-                              <input type="text" name="address" className="form-control" id="exampleInputEmail1" onChange={(e) => setaddress(e.target.value)} value={address} />
+                              <input {...form.field('address')} type="text" className="form-control" id="exampleInputEmail1" />
                             </div>
                             <div className="form-group">
                               <label for="exampleInputFile">Photo</label>
                               <div className="input-group">
                                 <div className="custom-file">
-                                  <input type="file" name="photo" className="custom-file-input" id="exampleInputFile" onChange={(e) => setphoto(e.target.files[0])} />
+                                  <input {...form.file('photo')} type="file" className="custom-file-input" id="exampleInputFile" />
                                   <label className="custom-file-label" for="exampleInputFile">Choose file</label>
                                 </div>
                               </div>
-                              <label for="exampleInputEmail1"><img src={`${API_URL}/uploads/${photo}`} alt="" height={50} weidth={50} /> </label>
+                              <label for="exampleInputEmail1"><FilePreview url={form.record?.photo_url} height={50} /> </label>
                             </div>  
                           </div>
 
@@ -244,7 +127,7 @@ export default function Driveredit() {
                           <div className='col-md-12'>
                             <div className="form-group">
                               <label for="exampleInputEmail1"></label>
-                              <input type="submit" className="btn btn-primary btn-block" value="Update" onClick={update} />
+                              <input type="submit" className="btn btn-primary btn-block" value="Update" onClick={form.save} />
                             </div>
                           </div>
                         </div>

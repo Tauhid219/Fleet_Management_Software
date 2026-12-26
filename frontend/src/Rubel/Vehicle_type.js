@@ -1,46 +1,14 @@
- import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { useState } from 'react';
 import Menu from '../Menu';
 import Footer from '../Footer';
- 
- export default function Vehicle_type() {
-    const navigate = useNavigate();
-    const [title, settitle] = useState('');
+import { useForm, useRedirect } from '../hooks';
+
+export default function Vehicle_type() {
     const [msg, setmsg] = useState('');
-    useEffect(()=>{
-      axios({
-       method: "get",
-       url:`${API_URL}/Rubel/vehicle_type`,
-       responseType: "json"
-      })
-      .then(function (response){
-       settitle(response.data.title);
-      })
+    const redirect = useRedirect();
+    const form = useForm('/vehicle-types', { title: '' }, { notify: setmsg, onSaved: () => redirect('/typelist') });
 
-   },[]);
-   const save =()=>{
-        
-    axios.post(`${API_URL}/Rubel/addvehicle_type`, {
-        title: title
-    },{
-        headers: {
-        'Content-Type': 'application/json',
-        'Authorization':localStorage.getItem('token')
-        }
-    }).then(function (response) {
-        let data=response.data;
-        setmsg(data.msg)
-        settitle('')
-        setTimeout(()=>setmsg(''), 3000)
-        setTimeout(()=>navigate('/typelist'), 5000)
-
-})
-
-}
-
-   return (
+    return (
      <>
         <div className="hold-transition sidebar-mini">
             <div className="wrapper">
@@ -55,7 +23,6 @@ import Footer from '../Footer';
                     <div className="col-sm-6">
                     <ol className="breadcrumb float-sm-right">
                         <li className="breadcrumb-item"> 
-                        {/* <a href='#'>Home</a> */}
                         </li>
                         <li className="breadcrumb-item active">Add Vehicle Type</li>
                     </ol>
@@ -79,10 +46,10 @@ import Footer from '../Footer';
                              
                             <tr>
                                 <th>Title</th>
-                                <td><input type='text' className='form-control' placeholder="Title name" onChange={(e)=>settitle(e.target.value)} value={title}/></td>
+                                <td><input {...form.field('title')} type='text' className='form-control' placeholder="Title name" /></td>
                             </tr>
                             <tr>
-                                <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save}/></td>
+                                <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save}/></td>
                             </tr>
                             </tbody>
                         </table>
@@ -103,4 +70,3 @@ import Footer from '../Footer';
      </>
    );
  }
- 

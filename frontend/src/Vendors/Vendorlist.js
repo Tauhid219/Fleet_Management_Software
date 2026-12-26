@@ -1,71 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Menu from '../Menu'
-import Footer from '../Footer'
-import axios from 'axios';
-import { API_URL } from '../api';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useForm, useList } from '../hooks';
+
 export default function Vendorlist() {
+    const [msg, setmsg] = useState('');
     const navigate = useNavigate();
-    const [data, setList] = useState([]);
-    const [name, setname] = useState('');
-    const [address, setaddress] = useState('');
-    const [phone, setphone] = useState('');
-    const [email, setemail] = useState('');
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Vendors`,
-            responseType: 'json'
-        }).then(function (response) {
-            setList(response.data.list)
-        });
-    }
-    useEffect(() => {
-        getdata()
-    }, []);
-
-    const save = () => {
-        axios.post(`${API_URL}/Vendors/addvendors`, {
-            name:name,
-            address:address,
-            phone:phone,
-            email: email,
-            
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-           
-            setname('')
-            setaddress('')
-            setphone('')
-            setemail('')
-            getdata()
-        })
-    }
-    const deleteuser = (id) => {
-        axios.post(`${API_URL}/Vendors/deletevendors`, {
-            id: id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-           
-            getdata()
-        })
-    }
-
-    const editvendors=(id)=>{
-    
-        navigate('/editvendors/'+id)
-      }
-
+    const list = useList('/vendors', setmsg);
+    const form = useForm('/vendors', { name: '', address: '', phone: '', email: '' }, { notify: setmsg, onSaved: list.reload });
 
     return (
         <div>
@@ -99,28 +42,28 @@ export default function Vendorlist() {
                                                 <h5 className="m-0">Add New</h5>
                                             </div>
                                             <div className="card-body">
-                                                <h4>Vendor List</h4>
+                                                <h4>{msg || 'Vendor List'}</h4>
                                                 <table className='table table-bordered'>
                                                     <tbody>
                                                         <tr>
                                                             <th>Name</th>
-                                                            <td><input type='text' className='form-control'  onChange={(e) => setname(e.target.value)} value={name}/>
+                                                            <td><input {...form.field('name')} type='text' className='form-control' />
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <th>Address</th>
-                                                            <td><input type='text' className='form-control' onChange={(e) => setaddress(e.target.value)} value={address}/></td>
+                                                            <td><input {...form.field('address')} type='text' className='form-control' /></td>
                                                         </tr>
                                                         <tr>
                                                             <th>Phone Number</th>
-                                                            <td><input type='text' className='form-control' onChange={(e) => setphone(e.target.value)} value={phone}/></td>
+                                                            <td><input {...form.field('phone')} type='text' className='form-control' /></td>
 
                                                             
                                                         </tr>
 
                                                         <tr>
                                                             <th>Email</th>
-                                                            <td><input type='text' className='form-control' onChange={(e) => setemail(e.target.value)} value={email}/> </td>
+                                                            <td><input {...form.field('email')} type='text' className='form-control' /> </td>
                                                           
                                                         </tr>
 
@@ -128,7 +71,7 @@ export default function Vendorlist() {
                                                         <tr >
                                                             <td colSpan={2}>
 
-                                                                <input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save} /> </td>
+                                                                <input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /> </td>
                                                         </tr>
 
 
@@ -161,18 +104,18 @@ export default function Vendorlist() {
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        {data.map((d, i) =>
+                                                        {list.rows.map((d, i) =>
                                                             <tr key={i}>
-                                                                <td>{i + 1}</td>
+                                                                <td>{list.first + i}</td>
                                                                 <td>{d.name}</td>
                                                                 <td>{d.address}</td>
                                                                 <td>{d.phone}</td>
                                                                 <td>{d.email}</td>
 
-                                                               <td><button class="btn btn-danger" onClick={ () => deleteuser(d.id) }>Delete</button></td> 
+                                                               <td><button class="btn btn-danger" onClick={ () => list.remove(d.id) }>Delete</button></td> 
 
                                                                 <td><button 
-                                                                onClick={()=>editvendors(d.id)} class="btn btn-success">Edit</button></td>
+                                                                onClick={()=>navigate(`/editvendors/${d.id}`)} class="btn btn-success">Edit</button></td>
 
 
 

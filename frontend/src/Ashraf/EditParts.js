@@ -1,89 +1,18 @@
-import React from 'react';
-import Footer from '../Footer';
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import Menu from '../Menu';
-import { useState, useEffect } from 'react';
-import axios from 'axios';
-import { API_URL } from '../api';
-import { useNavigate, useParams } from 'react-router-dom';
+import Footer from '../Footer';
+import { useForm, useOptions, useRedirect } from '../hooks';
 
-
-
-const Parts_stock_in = () => {
-    const navigate = useNavigate();
-    const [partsid, setid] = useState('');
-    const [id, setStockid] = useState('');
-    const [price, setprice] = useState('');
-    const [qty, setqty] = useState('');
-    const [date, setdate] = useState('');
+export default function EditParts() {
     const [msg, setmsg] = useState('');
-    const [partsName, setpartsName] = useState([]);
-    const p = useParams()
-
-    const getpartsName = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Partsin/get_partsName`,
-            responseType: 'json'
-        }).then(function (response) {
-            setpartsName(response.data.Namelist)
-            // console.log(response.data.Namelist);
-        });
-    }
-    useEffect(() => {
-        getpartsName();
-    }, []);
-
-    
-    const getOnedata = () => {
-        axios.post(`${API_URL}/Partsin/editGet_stock`, {
-            id: p.id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data.parts_data;
-            setmsg(data.msg);
-            setStockid(data.id);
-            setid(data.parts_id);
-            setprice(data.price);
-            setqty(data.qty);
-            setdate(data.purchase_date);
-
-        })
-
-    }
-    console.log(partsid);
-
-    useEffect(() => {
-        getOnedata();
-
-    }, [])
-
-    const Update = () => {
-        axios.post(`${API_URL}/Partsin/update_stock_in`, {
-
-            id: id,
-            parts_id: partsid,
-            price: price,
-            qty: qty,
-            purchase_date: date
-
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg);
-            navigate('/parts_stock_in');
-
-
-        })
-    }
-
+    const { id } = useParams();
+    const redirect = useRedirect();
+    const parts = useOptions('/parts', setmsg);
+    const form = useForm('/part-stock-ins',
+        { part_id: '', price: '', qty: '', purchase_date: '' },
+        { id, notify: setmsg, onSaved: () => redirect('/parts_stock_in') },
+    );
 
     return (
         <div className="hold-transition sidebar-mini">
@@ -117,16 +46,15 @@ const Parts_stock_in = () => {
                                             <h4 className='m-0'>{msg}</h4>
                                         </div>
                                         <div className="card-body">
-                                            {/* <h4>{msg}</h4> */}
                                             <table className='table table-bordered'>
                                                 <tbody>
                                                     <tr>
 
                                                         <th>Select item</th>
                                                         <td>
-                                                            <select className="form-control" onChange={(e) => setid(e.target.value)} value={partsid}>
+                                                            <select {...form.field('part_id')} className="form-control">
                                                                 <option value="">Select Parts</option>
-                                                                {partsName.map((d, i) =>
+                                                                {parts.map((d, i) =>
                                                                     <option value={`${d.id}`} key={i}>{d.name}</option>
                                                                 )}
                                                             </select>
@@ -135,19 +63,19 @@ const Parts_stock_in = () => {
                                                     <tr>
                                                         <th>Price</th>
                                                         <td>
-                                                            <input type='text' className='form-control' onChange={(e) => setprice(e.target.value)} value={price} />
+                                                            <input {...form.field('price')} type='text' className='form-control' />
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <th>Quantity</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setqty(e.target.value)} value={qty} /></td>
+                                                        <td><input {...form.field('qty')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Date</th>
-                                                        <td><input type='date' className='form-control' onChange={(e) => setdate(e.target.value)} value={date} /></td>
+                                                        <td><input {...form.field('purchase_date')} type='date' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
-                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={Update} /></td>
+                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -170,4 +98,3 @@ const Parts_stock_in = () => {
     );
 }
 
-export default Parts_stock_in;

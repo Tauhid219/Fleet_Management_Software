@@ -19,6 +19,7 @@ Fleet Management Software-এর প্ল্যান, সিদ্ধান্
 | 2026-12-26 | [ফেজ ৪: বুকিং](plans/2026-12-26-phase-4-bookings.md) | সম্পন্ন |
 | 2026-12-26 | [ফেজ ৫: পার্টস ও মেইনটেন্যান্স](plans/2026-12-26-phase-5-parts-and-maintenance.md) | সম্পন্ন |
 | 2026-12-26 | [ফেজ ৬: হিসাব](plans/2026-12-26-phase-6-accounts.md) | সম্পন্ন |
+| 2026-12-26 | [ফেজ ৭: React-কে নতুন API-তে নেওয়া](plans/2026-12-26-phase-7-react-cutover.md) | `main`-এ মেশানো বাকি |
 
 ## নিয়ম
 

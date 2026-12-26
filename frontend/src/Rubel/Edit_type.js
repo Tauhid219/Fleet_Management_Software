@@ -1,53 +1,16 @@
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react'
-// import { useParams } from 'react-router-dom'
-import { useNavigate, useParams } from 'react-router-dom'
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import Menu from '../Menu';
 import Footer from '../Footer';
+import { useForm, useRedirect } from '../hooks';
 
 export default function Edit_type() {
-    const navigate = useNavigate();
-    const d = useParams();
-    const [title, settitle] = useState("");
-    const [msg, setmsg] = useState("");
-    useEffect(()=>{
-        axios.post(`${API_URL}/Rubel/editvehicle_type`, {
-            id: d.id,
-          },{
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization':localStorage.getItem('token')
-            },
-        }
-        )
-        .then(function(response){
-            let data=response.data;
-            console.log(data)
-             settitle(data.user.title);
-            
-        })
-    },[]);
-    const update=()=> {
-      axios.post(`${API_URL}/Rubel/updatevehicle_type`, {
-          title: title,
-          id: d.id
-    },{
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization':localStorage.getItem('token')
-      }
-    }).then(function (response) {
-      let data=response.data;
-      setmsg(data.msg)
-      setTimeout(()=>navigate('/typelist'), 5000)
-      
-       
-              
-    })
-  }
-  return (
-    
+    const [msg, setmsg] = useState('');
+    const { id } = useParams();
+    const redirect = useRedirect();
+    const form = useForm('/vehicle-types', { title: '' }, { id, notify: setmsg, onSaved: () => redirect('/typelist') });
+
+    return (
     <>
         <div className="hold-transition sidebar-mini">
         <div className="wrapper">
@@ -84,14 +47,7 @@ export default function Edit_type() {
                             <tr>
                               <th>Title</th>
                               <td>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  onChange={(e) =>
-                                    settitle(e.target.value)
-                                  }
-                                  value={title}
-                                />
+                                <input {...form.field('title')} type="text" className="form-control" />
                               </td>
                             </tr>
                             
@@ -101,7 +57,7 @@ export default function Edit_type() {
                                   type="submit"
                                   className="btn btn-block btn-primary"
                                   value="Update"
-                                  onClick={update}
+                                  onClick={form.save}
                                 />
                               </td>
                             </tr>

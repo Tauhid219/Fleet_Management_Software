@@ -1,49 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import Footer from '../Footer';
-import Menu from '../Menu';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import axios from 'axios';
-import { API_URL } from '../api';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useReport } from '../hooks';
 
 const Stockdetails = () => {
-    const p = useParams();
-    const [startDate, setstartDate] = useState('');
-    const [endDate, setendDate] = useState('');
-    const [partdetails, setpartdetails] = useState([]);
-    useEffect(() => {
-        axios.post(`${API_URL}/Parts/stockDetails`, {
-            id: p.id,
-            startDate: startDate,
-            endDate: endDate,
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            console.log(data.stockdetails);
-            setpartdetails(data.stockdetails)
+    const [msg, setmsg] = useState('');
+    const { id } = useParams();
+    const report = useReport(`/parts/${id}/stock-report`, setmsg);
 
-        })
-    }, []);
-    const search = () => {
-        axios.post(`${API_URL}/Parts/stockDetails`, {
-            id: p.id,
-            startDate: startDate,
-            endDate: endDate,
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data.stockdetails;
-            console.log(data);
-            setpartdetails(data)
-
-        })
-    }
     return (
         <div className="hold-transition sidebar-mini">
             <div className="wrapper">
@@ -72,33 +37,32 @@ const Stockdetails = () => {
                                     <div className="card card-primary card-outline">
                                         <div className="card-header form-inline">
                                             <label>From</label>&nbsp;
-                                            <input type="date" className="m-0 form-control col-lg-2" onChange={(e) => setstartDate(e.target.value)} value={startDate} />&nbsp;&nbsp;&nbsp;
+                                            <input type="date" className="m-0 form-control col-lg-2" {...report.date('from')} />&nbsp;&nbsp;&nbsp;
                                             <label>To</label>&nbsp;
-                                            <input type="date" className="m-0 form-control col-lg-2" onChange={(e) => setendDate(e.target.value)} value={endDate} />
-                                            <button onClick={search}>Search</button>
+                                            <input type="date" className="m-0 form-control col-lg-2" {...report.date('to')} />
+                                            <button onClick={report.search}>Search</button>
                                         </div>
                                         <div className="card-body">
-                                            <table className='table table-striped table-bordered table-hover'>
+                                            {msg && <h4>{msg}</h4>}
+<table className='table table-striped table-bordered table-hover'>
                                                 <thead>
                                                     <tr>
                                                         <th>SL</th>
                                                         <th>date</th>
-                                                        {/* <th>opening stock</th> */}
                                                         <th>Stock in</th>
                                                         <th>stock out</th>
                                                         <th>Maintanence</th>
-                                                        {/* <th>Closing stock</th> */}
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                {partdetails.map((d,t)=>{
+                                                {report.rows.map((d,t)=>{
                                                     return (
                                                         <tr key={t}>
                                                             <td>{t+1}</td>
                                                             <td>{d.date}</td>
                                                             <td>{d.in}</td>
                                                             <td>{d.out}</td>
-                                                            <td>{d.main}</td>
+                                                            <td>{d.maintenance}</td>
                                                         </tr>
                                                     )
                                                 })}

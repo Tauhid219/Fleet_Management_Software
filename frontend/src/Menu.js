@@ -1,10 +1,14 @@
 import React, { useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { api } from './api';
 
 const Menu = () => {
     const navigate = useNavigate();
-    const logout = () => {
+    const logout = async (e) => {
+        e.preventDefault();
+        // Revokes the token. When that fails, it expires by itself.
+        await api.post('/logout').catch(() => {});
         localStorage.removeItem('token');
         navigate('/')
     }
@@ -64,7 +68,6 @@ const Menu = () => {
     useEffect(() => {
         const mmm = localStorage.getItem("menu")
         if (typeof mmm !== 'undefined') {
-            console.log(mmm)
             if (mmm == 'parts') {
                 setIsActive('nav-link active');
                 setIsActive1('nav-link');
@@ -227,7 +230,6 @@ const Menu = () => {
 
             }
         }
-        console.log(isActive)
     }, []);
 
     return (
@@ -251,7 +253,7 @@ const Menu = () => {
             <aside className="main-sidebar sidebar-dark-primary elevation-4">
 
                 <a href="index3.html" className="brand-link">
-                    <img src="dist/img/AdminLTELogo.png" alt="AdminLTE Logo" className="brand-image img-circle elevation-3" style={{ opacity: .8 }} />
+                    <img src={`${process.env.PUBLIC_URL}/dist/img/AdminLTELogo.png`} alt="AdminLTE Logo" className="brand-image img-circle elevation-3" style={{ opacity: .8 }} />
                     <span className="brand-text font-weight-light">AdminLTE 3</span>
                 </a>
 
@@ -260,7 +262,7 @@ const Menu = () => {
 
                     <div className="user-panel mt-3 pb-3 mb-3 d-flex">
                         <div className="image">
-                            <img src="dist/img/user2-160x160.jpg" className="img-circle elevation-2" alt="User Image" />
+                            <img src={`${process.env.PUBLIC_URL}/dist/img/user2-160x160.jpg`} className="img-circle elevation-2" alt="User Image" />
                         </div>
                         <div className="info">
                             <a href="#" className="d-block">Alexander Pierce</a>
@@ -521,6 +523,12 @@ const Menu = () => {
                                             <p>
                                                 Maintenance List
                                             </p>
+                                        </NavLink>
+                                    </li>
+                                    <li className="nav-item">
+                                        <NavLink to="/vendorpayments" className="nav-link" onClick={handleMenu5}>
+                                            <i className="nav-icon fa-solid fa-money-check-dollar"></i>
+                                            <p>Vendor Payments</p>
                                         </NavLink>
                                     </li>
                                 </ul>

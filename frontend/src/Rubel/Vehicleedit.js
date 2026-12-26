@@ -1,148 +1,21 @@
-import axios from "axios";
-import { API_URL } from '../api';
-import React, { useEffect, useState } from "react";
-// import { useParams } from "react-router-dom";
-import { useNavigate, useParams } from "react-router-dom";
-// import {   useParams } from 'react-router-dom';
-import Menu from "../Menu";
-import Footer from "../Footer";
-import { type } from "@testing-library/user-event/dist/type";
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import FilePreview from '../FilePreview';
+import { useForm, useOptions, useRedirect } from '../hooks';
 
 export default function Vehicleedit() {
-  const navigate = useNavigate();
-  const d = useParams();
-  const [selectedFile, setselectedFile] = useState("");
-  const [id, setid] = useState("");
-  const [selecteddoct, setselecteddoct] = useState("");
-  const [title, settitle] = useState([{ title: "", id: "" }]);
-  const [type_id, settype_id] = useState("");
-  const [registration_no, setregistration_no] = useState("");
-  const [name, setname] = useState("");
-  const [model, setmodel] = useState("");
-  const [chesis_no, setchesis_no] = useState("");
-  const [manufacture, setmanufacture] = useState("");
-  const [color, setcolor] = useState("");
-  const [expire_date, setexpire_date] = useState("");
-  const [photo, setphoto] = useState("");
-  const [documents, setdocuments] = useState("");
-  const [msg, setmsg] = useState("");
+    const [msg, setmsg] = useState('');
+    const { id } = useParams();
+    const redirect = useRedirect();
+    const types = useOptions('/vehicle-types', setmsg);
+    const form = useForm('/vehicles',
+        { vehicle_type_id: '', registration_no: '', name: '', model: '', chassis_no: '', manufacturer: '', color: '', expire_date: '', photo: '', documents: '' },
+        { id, files: ['photo', 'documents'], notify: setmsg, onSaved: () => redirect('/vehicle') },
+    );
 
-  useEffect(() => {
-    axios({
-      method: "get",
-      url: `${API_URL}/Rubel/gettype`,
-      responseType: "json",
-    }).then(function (response) {
-      settitle(response.data.title);
-    });
-
-    axios
-      .post(
-        `${API_URL}/Rubel/editvehicle`,
-        {
-          id: d.id,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: localStorage.getItem("token"),
-          },
-        }
-      )
-      .then(function (response) {
-        let data = response.data;
-        console.log(data);
-        setselectedFile(data.user.selectedFile);
-        setselecteddoct(data.user.selecteddoct);
-        // settitle(data.user.title);
-        settype_id(data.user.type_id);
-        setregistration_no(data.user.registration_no);
-        setname(data.user.name);
-        setmodel(data.user.model);
-        setchesis_no(data.user.chesis_no);
-        setmanufacture(data.user.manufacturer);
-        setcolor(data.user.color);
-        setexpire_date(data.user.expire_date);
-        setphoto(data.user.photo);
-        setdocuments(data.user.documents);
-        setid(data.user.type_id);
-      });
-  }, []);
-
-  //-------update fetch use---------
-  const update = () => {
-
-    const formdata=new FormData();
-    formdata.append('photo',selectedFile);
-    formdata.append('documents',selecteddoct);
-    // formdata.append('id',id);
-
-    formdata.append('type_id',type_id);
-    formdata.append('registration_no',registration_no);
-    formdata.append('name',name);
-    formdata.append('model',model);
-    formdata.append('chesis_no',chesis_no);
-    formdata.append('manufacturer',manufacture);
-    formdata.append('color',color);
-    formdata.append('expire_date',expire_date);
-    // formdata.append('documents',documents);
- 
-    axios.post(`${API_URL}/Rubel/updatevehicle/`+d.id, formdata).then((response) => response.data)
-      .then((data) => {
-        setmsg(data.msg)
-        setid('')
-        setregistration_no('')
-        setname('')
-        setmodel('')
-        setchesis_no('')
-        setmanufacture('')
-        setcolor('')
-        setexpire_date('')
-        // setphoto('')
-        // setdocuments('')
-        setselectedFile('')
-        setselecteddoct('')
-        
-        setTimeout(()=>navigate('/vehicle'), 3000)
-      });
-    }
-
-  //-------update axios use---------
-
-  //   const update = () => {
-  //   axios
-  //     .post(
-  //       `${API_URL}/Rubel/updatevehicle`,
-  //       {
-  //         // title: title,
-  //         type_id: type_id,
-  //         registration_no: registration_no,
-  //         name: name,
-  //         model: model,
-  //         chesis_no: chesis_no,
-  //         manufacture: manufacture,
-  //         color: color,
-  //         expire_date: expire_date,
-  //         photo: photo,
-  //         documents: documents,
-  //         id: d.id,
-  //       },
-  //       {
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: localStorage.getItem("token"),
-  //         },
-  //       }
-  //     )
-  //     .then(function (response) {
-  //       let data = response.data;
-  //       setmsg(data.msg);
-  //       setTimeout(()=>navigate('/vehicle'), 3000)
-  //     });
-
-  // };
-
-  return (
+    return (
     <>
       <div className="hold-transition sidebar-mini">
         <div className="wrapper">
@@ -158,7 +31,6 @@ export default function Vehicleedit() {
                     <ol className="breadcrumb float-sm-right">
                       <li className="breadcrumb-item"></li>
                       <li className="breadcrumb-item active">Vehicles Add</li>
-                      <h2>{msg}</h2>
                     </ol>
                   </div>
                   <h3>{msg}</h3>
@@ -177,41 +49,13 @@ export default function Vehicleedit() {
                       <div className="card-body">
                         <table className="table table-bordered">
                           <tbody>
-                            {/* <tr>
-                                <th>Vehicle_type</th>
-                                <td>
-                                    <select className='form-control' onChange={(e)=>settype_id(e.target.value)} value={type_id}>
-                                        <option value="">Select type</option>
-                                        {title.map((d,i)=>{
-                                            return(
-                                                <option value={d.id} key={i}>{d.title}</option>
-                                            )
-                                        })}
-                                        
-                                    </select>
-                                </td>
-                            </tr> */}
-                            <tr>
-                              <th>
-                                Id
-                              </th>
-                              <td>
-                                <input type="hidden" name="id" className="form-control" onChange={(e) => setid(e.target.value)}
-                                  value={id} />
-                              </td>
-                            </tr>
                             <tr>
 
                               <th>Vehicle_type</th>
                               <td>
-                                <select
-                                  className="form-control f"
-                                  onChange={(e) => settype_id(e.target.value)}
-                                  
-                                  value={type_id}
-                                >
+                                <select {...form.field('vehicle_type_id')} className="form-control f">
                                   <option value="">Select type</option>
-                                  {title.map((d, i) => {
+                                  {types.map((d, i) => {
                                     return (
                                       <option key={i} value={d.id}>{d.title}
                                       </option>
@@ -223,126 +67,65 @@ export default function Vehicleedit() {
                             <tr>
                               <th>Registration No</th>
                               <td>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  onChange={(e) =>
-                                    setregistration_no(e.target.value)
-                                  }
-                                  value={registration_no}
-                                />
+                                <input {...form.field('registration_no')} type="text" className="form-control" />
                               </td>
                             </tr>
                             <tr>
                               <th>Vehicles Name</th>
                               <td>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  onChange={(e) => setname(e.target.value)}
-                                  value={name}
-                                />
+                                <input {...form.field('name')} type="text" className="form-control" />
                               </td>
                             </tr>
                             <tr>
                               <th>Model</th>
                               <td>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  onChange={(e) => setmodel(e.target.value)}
-                                  value={model}
-                                />
+                                <input {...form.field('model')} type="text" className="form-control" />
                               </td>
                             </tr>
                             <tr>
                               <th>Chesis No</th>
                               <td>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  onChange={(e) => setchesis_no(e.target.value)}
-                                  value={chesis_no}
-                                />
+                                <input {...form.field('chassis_no')} type="text" className="form-control" />
                               </td>
                             </tr>
                             <tr>
                               <th>Manufacture</th>
                               <td>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  onChange={(e) =>
-                                    setmanufacture(e.target.value)
-                                  }
-                                  value={manufacture}
-                                />
+                                <input {...form.field('manufacturer')} type="text" className="form-control" />
                               </td>
                             </tr>
                             <tr>
                               <th>Color</th>
                               <td>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  onChange={(e) => setcolor(e.target.value)}
-                                  value={color}
-                                />
+                                <input {...form.field('color')} type="text" className="form-control" />
                               </td>
                             </tr>
                             <tr>
                               <th>Expire_date</th>
                               <td>
-                                <input
-                                  type="datetime-local"
-                                  className="form-control"
-                                  onChange={(e) =>
-                                    setexpire_date(e.target.value)
-                                  }
-                                  value={expire_date}
-                                />
+                                <input {...form.field('expire_date')} type="date" className="form-control" />
                               </td>
                             </tr>
                             <tr>
                               <th>Photo</th>
                               <td>
-                                <input
-                                  type="file"
-                                  className="form-control" name="photo"
-                                  onChange={(e) =>
-                                    setselectedFile(e.target.files[0])
-                                  }
-                                />
+                                <input {...form.file('photo')} type="file" className="form-control" />
                               </td>
                             </tr>
                             <tr>
                               <td>
-                                {/* <img src={`${API_URL}/uploads/${selectedFile}`} /> */}
-                                <img
-                                  src={`${API_URL}/uploads/${photo}`}
-                                  style={{ width: "250px", height: "200px" }}
-                                />
+                                <FilePreview url={form.record?.photo_url} style={{ width: "250px", height: "200px" }} />
                               </td>
                             </tr>
                             <tr>
                               <th>Documents</th>
                               <td>
-                                <input
-                                  type="file"
-                                  className="form-control" name="documents"
-                                  onChange={(e) =>
-                                    setselecteddoct(e.target.files[0])
-                                  }
-                                />
+                                <input {...form.file('documents')} type="file" className="form-control" />
                               </td>
                             </tr>
                             <tr>
                               <td>
-                                {/* <img src={`${API_URL}/uploads/${selectedFile}`} /> */}
-                                <img
-                                  src={`${API_URL}/uploads/${documents}`}
-                                  style={{ width: "250px", height: "200px" }}
-                                />
+                                <FilePreview url={form.record?.documents_url} style={{ width: "250px", height: "200px" }} />
                               </td>
                             </tr>
                             <tr>
@@ -351,7 +134,7 @@ export default function Vehicleedit() {
                                   type="submit"
                                   className="btn btn-block btn-primary"
                                   value="Update"
-                                  onClick={update}
+                                  onClick={form.save}
                                 />
                               </td>
                             </tr>

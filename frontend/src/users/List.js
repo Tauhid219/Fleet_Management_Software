@@ -1,111 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Menu from '../Menu';
 import Footer from '../Footer';
-import axios from 'axios';
-import { API_URL } from '../api';
-import { useNavigate } from 'react-router-dom';
+import { useForm, useList } from '../hooks';
 
 const List = () => {
-    const navigate = useNavigate();
-    const [data, setList] = useState([]);
-    const [name, setname] = useState('');
-    const [email, setemail] = useState('');
-    const [pass, setpass] = useState('');
     const [msg, setmsg] = useState('');
-    const [type, settype] = useState('insert');
-    const [userID, setid] = useState('');
-    const [userRole, setRole] = useState('');
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/User`,
-            responseType: 'json'
-        }).then(function (response) {
-            setList(response.data.list)
-        });
-    }
-    useEffect(() => {
-        getdata()
-    }, []);
-    const save = () => {
-        if (type == 'insert') {
-            axios.post(`${API_URL}/User/adduser`, {
-                email: email,
-                password: pass,
-                name: name,
-                role: userRole
-            }, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': localStorage.getItem('token')
-                }
-            }).then(function (response) {
-                let data = response.data;
-                setmsg(data.msg)
-                setname('')
-                setemail('')
-                setpass('')
-                setRole('')
-                setTimeout(() => setmsg(''), 5000)
-                getdata()
-            })
-        } else {
-            axios.post(`${API_URL}/User/updateuser`, {
-                email: email,
-                password: pass,
-                name: name,
-                id: userID,
-                role: userRole
-            }, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': localStorage.getItem('token')
-                }
-            }).then(function (response) {
-                let data = response.data;
-                setmsg(data.msg)
-                setname('')
-                setemail('')
-                setpass('')
-                setRole('')
-                settype('insert')
-                setid('')
-                getdata()
-            })
-        }
-    }
+    const navigate = useNavigate();
+    const list = useList('/admins', setmsg);
+    const form = useForm('/admins', { name: '', email: '', password: '' }, { notify: setmsg, onSaved: list.reload });
 
-    const deleteuser = (id) => {
-        axios.post(`${API_URL}/User/deleteuser`, {
-            id: id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg)
-            getdata()
-        })
-    }
-    const edituser = (id) => {
-        navigate('/edit/' + id)
-        //     setid(id)
-        //     settype('update')
-        //     axios.post(`${API_URL}/User/edituser`, {
-        //     id: id
-        //   },{
-        //     headers: {
-        //       'Content-Type': 'application/json',
-        //       'Authorization':localStorage.getItem('token')
-        //     }
-        //   }).then(function (response) {
-        //     let data=response.data;
-        //     setname(data.user.name)
-        //     setemail(data.user.email)
-        //   })
-    }
     return (
         <div className="hold-transition sidebar-mini">
             <div className="wrapper">
@@ -147,17 +51,17 @@ const List = () => {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {data.map((d, i) =>
+                                                    {list.rows.map((d, i) =>
                                                         <tr key={i}>
-                                                            <td>{i + 1}</td>
+                                                            <td>{list.first + i}</td>
                                                             <td>{d.role}</td>
                                                             <td>{d.name}</td>
                                                             <td>{d.email}</td>
                                                             <td>
-                                                                <i class="fa-sharp fa-solid fa-trash btn btn-danger btn-sm" onClick={() => deleteuser(d.id)}></i>
+                                                                <i class="fa-sharp fa-solid fa-trash btn btn-danger btn-sm" onClick={() => list.remove(d.id)}></i>
                                                                 <br/>
                                                                 
-                                                                <i class="fa-sharp fa-solid fa-pen-to-square btn btn-success btn-sm" onClick={() => edituser(d.id)}></i>
+                                                                <i class="fa-sharp fa-solid fa-pen-to-square btn btn-success btn-sm" onClick={() => navigate(`/edit/${d.id}`)}></i>
 
                                                             </td>
                                                         </tr>
@@ -179,30 +83,18 @@ const List = () => {
                                                 <tbody>
                                                     <tr>
                                                         <th>Name</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setname(e.target.value)} value={name} /></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th>Role</th>
-                                                        <td><select className="form-control" onChange={(e) => setRole(e.target.value)} value={userRole}>
-                                                            <option value="">Select Role</option>
-                                                            <option value="admin">Admin</option>
-                                                            <option value="driver">Driver</option>
-                                                            <option value="users">User</option>
-
-                                                        </select>
-                                                        </td>
-                                                        {/* <td><input type='text' className='form-control' onChange={(e) => setname(e.target.value)} value={name} /></td> */}
+                                                        <td><input {...form.field('name')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Email</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setemail(e.target.value)} value={email} /></td>
+                                                        <td><input {...form.field('email')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Password</th>
-                                                        <td><input type='password' className='form-control' onChange={(e) => setpass(e.target.value)} value={pass} /></td>
+                                                        <td><input {...form.field('password')} type='password' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
-                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save} /></td>
+                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>

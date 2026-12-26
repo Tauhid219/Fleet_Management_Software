@@ -1,62 +1,14 @@
-
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Footer from '../Footer';
 import Menu from '../Menu';
-import axios from 'axios';
-import { API_URL } from '../api';
+import Footer from '../Footer';
+import Pager from '../Pager';
+import { useList } from '../hooks';
 
-// export default function Driver_payment_list() {
-    
-    export default function Payment_list() {
-        const [payment, setpayment] = useState([]);
-        const navigate = useNavigate();
-        useEffect(() => {
-            let token = localStorage.getItem('token')
-            if (token == null) {
-                navigate("/");
-            }
-            getPayment();
-            console.log(payment);
-        }, []);
-
-        const getPayment = () => {
-            axios({
-                method:'get',
-                url: `${API_URL}/Opu/getPayment`,
-                responseType:'json'
-            }).then(function (response) {
-                setpayment(response.data.payment)
-                console.log(response.data.payment);
-            });
-        }
-        const deletepayment = (id) => {
-            axios.post(`${API_URL}/Opu/deletepayment`, {
-                id: id
-            }, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': localStorage.getItem('token')
-                }
-            }).then(function (response) {
-                let data = response.data;
-                getPayment();
-            })
-        }
-        const editpayment= (id) => {
-            navigate('/paymentedit/'+id)
-            // axios.post(`${API_URL}/Tauhid/editbooking`, {
-            //     id: id
-            // }, {
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //         'Authorization': localStorage.getItem('token')
-            //     }
-            // }).then(function (response) {
-            //     let data = response.data;
-            //     console.log(data)
-            // })
-        }
+export default function Driver_payment_list() {
+    const [msg, setmsg] = useState('');
+    const navigate = useNavigate();
+    const list = useList('/driver-payments', setmsg);
 
     return (
         <>
@@ -89,20 +41,12 @@ import { API_URL } from '../api';
                                                 <h3 className="card-title">Payment List</h3>
 
                                                 <div className="card-tools">
-                                                    {/* <div className="input-group input-group-sm" style={{width: 150}}>
-                                                        <input type="text" name="table_search" className="form-control float-right" placeholder="Search"/>
-
-                                                            <div className="input-group-append">
-                                                                <button type="submit" className="btn btn-default">
-                                                                    <i className="fas fa-search"></i>
-                                                                </button>
-                                                            </div>
-                                                    </div> */}
                                                 </div>
                                             </div>
                                             {/* <!-- /.card-header --> */}
                                             <div className="card-body table-responsive p-0">
-                                                <table className="table table-hover text-nowrap">
+                                                {msg && <h4 className="p-2">{msg}</h4>}
+<table className="table table-hover text-nowrap">
                                                     <thead>
                                                         <tr>
                                                             <th>SL</th>
@@ -114,21 +58,22 @@ import { API_URL } from '../api';
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        {payment?.map((f, i) =>
+                                                        {list.rows.map((f, i) =>
                                                             <tr key={i}>
-                                                                <td>{i + 1}</td>
-                                                                <td>{f.drivername}</td>
+                                                                <td>{list.first + i}</td>
+                                                                <td>{f.driver_name}</td>
                                                                 <td>{f.trans_date}</td>
                                                                 <td>{f.amount}</td>
                                                                 <td>{f.remarks}</td>
                                                                 <td>
-                                                                <button onClick={() => editpayment(f.id)} className="btn btn-xs btn-primary">Edit</button>
-                                                                <button onClick={() => deletepayment(f.id)} className="btn btn-xs btn-danger">Delete</button>
+                                                                <button onClick={() => navigate(`/paymentedit/${f.id}`)} className="btn btn-xs btn-primary">Edit</button>
+                                                                <button onClick={() => list.remove(f.id)} className="btn btn-xs btn-danger">Delete</button>
                                                                 </td>
                                                             </tr>
                                                         )} 
                                                     </tbody>
                                                 </table>
+<Pager {...list.pager} />
                                             </div>
                                             {/* <!-- /.card-body --> */}
                                         </div>

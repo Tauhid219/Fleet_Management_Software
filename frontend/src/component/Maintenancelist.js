@@ -1,49 +1,16 @@
-import axios from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Menu from '../Menu';
 import Footer from '../Footer';
+import Pager from '../Pager';
+import { useList } from '../hooks';
 
 export default function Maintenancelist() {
+    const [msg, setmsg] = useState('');
     const navigate = useNavigate();
-    const [list, setList] = useState([]);
-      //-----list show------
-      const getMaintenance = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Maintenance/getMaintenance`,
-            responseType: 'json'
-        }).then(function (response) {
-            setList(response.data.maintenance);
-            // console.log(response.data.maintenance);
-        });
-    }
-    useEffect(() => {
-        getMaintenance()
-    }, []);
+    const list = useList('/maintenances', setmsg);
 
-        //------edit---------
-        const edit_maintenance = (id) => {
-            navigate('/maintanenceedit/' + id)
-        }
-        //------delete---------
-        const deletemaintenance = (id) => {
-            axios.post(`${API_URL}/Maintenance/deletemaintenance`, {
-                id: id
-            },
-                {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': localStorage.getItem('token')
-                    }
-                }).then(function (response) {
-                    let data = response.data
-                    getMaintenance()
-                }
-                )
-        }
-  return (
+    return (
     <div>
     <div className="hold-transition sidebar-mini">
     <div className="wrapper">
@@ -74,7 +41,8 @@ export default function Maintenancelist() {
                                                 <h5 className="m-0">List</h5>
                                             </div>
                         <div className="card-body">
-                                    <table className='table table-bordered'>
+                                    {msg && <h4>{msg}</h4>}
+<table className='table table-bordered'>
                                         <thead>
                                             <tr>
                                                 <th>SL</th>
@@ -89,24 +57,25 @@ export default function Maintenancelist() {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {list.map((d, i) =>
+                                            {list.rows.map((d, i) =>
                                                 <tr key={i}>
-                                                    <td>{i + 1}</td>
-                                                    <td>{d.vehiclename}</td>
-                                                    <td>{d.vendorname}</td>
+                                                    <td>{list.first + i}</td>
+                                                    <td>{d.vehicle_name}</td>
+                                                    <td>{d.vendor_name}</td>
                                                     <td>{d.start_date}</td>
                                                     <td>{d.end_date}</td>
                                                     <td>{d.details}</td>
                                                     <td>{d.cost}</td>
                                                     <td>{d.status}</td>
                                                     <td>
-                                                        <button onClick={() => deletemaintenance(d.id)} className='btn btn-sm btn-danger'>Delete</button>
-                                                        <button onClick={() => edit_maintenance(d.id)} className='btn btn-sm btn-primary'>Edit</button>
+                                                        <button onClick={() => list.remove(d.id)} className='btn btn-sm btn-danger'>Delete</button>
+                                                        <button onClick={() => navigate(`/maintanenceedit/${d.id}`)} className='btn btn-sm btn-primary'>Edit</button>
                                                     </td>
                                                 </tr>
                                             )}
                                         </tbody>
                                     </table>
+<Pager {...list.pager} />
                         
                                 </div>
                                 </div>

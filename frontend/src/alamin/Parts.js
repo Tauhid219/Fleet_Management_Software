@@ -1,109 +1,15 @@
-import React, { useEffect, useState } from "react";
-import Menu from "../Menu";
-import Footer from "../Footer";
-import axios from "axios";
-import { API_URL } from '../api';
-import { useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useForm, useList } from '../hooks';
 
 const Parts = () => {
-    const navigate = useNavigate();
-    const [data, setParts] = useState([]);
-    const [name, setname] = useState('');
-    const [details, setdetails] = useState('');
-    const [status, setstatus] = useState('');
     const [msg, setmsg] = useState('');
-    const [type, settype] = useState('insert');
-    const [partsID, setid] = useState('');
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Partsmanage`,
-            responseType: 'json'
-        }).then(function (response) {
-            setParts(response.data.parts_list)
-        });
-    }
-    useEffect(() => {
-        getdata()
-    }, []);
+    const navigate = useNavigate();
+    const list = useList('/parts', setmsg);
+    const form = useForm('/parts', { name: '', details: '', status: '' }, { notify: setmsg, onSaved: list.reload });
 
-    const save = () => {
-        if (type == 'insert') {
-            axios.post(`${API_URL}/Partsmanage/add_parts`, {
-                name: name,
-                details: details,
-                status: status
-            }, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': localStorage.getItem('token')
-                }
-            }).then(function (response) {
-                let data = response.data;
-                setmsg(data.msg)
-                setname('')
-                setdetails('')
-                setstatus('')
-                getdata()
-            })
-        } else {
-            axios.post(`${API_URL}/Partsmanage/update_parts`, {
-                name: name,
-                details: details,
-                status: status,
-                id: partsID
-            }, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': localStorage.getItem('token')
-                }
-            }).then(function (response) {
-                let data = response.data;
-                setmsg(data.msg)
-                setname('')
-                setdetails('')
-                setstatus('')
-                settype('insert')
-                setid('')
-                getdata()
-            })
-
-        }
-    }
-
-    const edit_parts = (id) => {
-        navigate('/parts_edit/' + id)
-        //  setid(id)
-        //  settype('update')
-        //  axios.post(`${API_URL}/Parts/edit_parts`, {
-        //      id: id
-        //    },{
-        //      headers: {
-        //        'Content-Type': 'application/json',
-        //        'Authorization':localStorage.getItem('token')
-        //      }
-        //    }).then(function (response) {
-        //      let data=response.data;
-        //      setname(data.parts.name)
-        //      setdetails(data.parts.details)
-        //    })
-
-    }
-
-    const delete_parts = (id) => {
-        axios.post(`${API_URL}/Partsmanage/delete_parts`, {
-            id: id
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg)
-            getdata()
-        })
-    }
     return (
         <div className="hold-transition sidebar-mini">
             <div className="wrapper">
@@ -139,21 +45,21 @@ const Parts = () => {
                                                 <tbody>
                                                     <tr>
                                                         <th>Name</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setname(e.target.value)} value={name} /></td>
+                                                        <td><input {...form.field('name')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Details</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setdetails(e.target.value)} value={details} /></td>
+                                                        <td><input {...form.field('details')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Status</th>
                                                         <td>
-                                                            <input type='radio' name='status' onChange={(e) => setstatus(e.target.value)} value='Active' /> Active
-                                                            <input type='radio' name='status' onChange={(e) => setstatus(e.target.value)} value='Inactive' /> Inactive
+                                                            <input {...form.radio('status', 'active')} /> Active
+                                                            <input {...form.radio('status', 'inactive')} /> Inactive
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save} /></td>
+                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -182,15 +88,15 @@ const Parts = () => {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {data.map((d, i) =>
+                                                    {list.rows.map((d, i) =>
                                                         <tr key={i}>
-                                                            <td>{i + 1}</td>
+                                                            <td>{list.first + i}</td>
                                                             <td>{d.name}</td>
                                                             <td>{d.details}</td>
                                                             <td>{d.status}</td>
                                                             <td>
-                                                                <button onClick={() => edit_parts(d.id)} className="btn btn-primary btn-xs">Edit</button>
-                                                                <button onClick={() => delete_parts(d.id)} className="btn btn-danger btn-xs">Delete</button>
+                                                                <button onClick={() => navigate(`/parts_edit/${d.id}`)} className="btn btn-primary btn-xs">Edit</button>
+                                                                <button onClick={() => list.remove(d.id)} className="btn btn-danger btn-xs">Delete</button>
                                                             </td>
                                                         </tr>
                                                     )}
@@ -213,8 +119,3 @@ const Parts = () => {
     );
 }
 export default Parts
-
-
-
-
-

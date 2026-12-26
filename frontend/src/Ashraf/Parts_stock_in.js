@@ -1,116 +1,19 @@
-import React from 'react';
-import Footer from '../Footer';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Menu from '../Menu';
-import { useState, useEffect } from 'react';
-import axios from 'axios';
-import { API_URL } from '../api';
-import { useNavigate, useParams } from 'react-router-dom';
-
-
+import Footer from '../Footer';
+import Pager from '../Pager';
+import { useForm, useList, useOptions } from '../hooks';
 
 const Parts_stock_in = () => {
-
-    const [partsName, setpartsName] = useState([]);
-    const [parts, setparts] = useState([]);
-    const navigate = useNavigate();
-    const [id, setid] = useState('');
-    const [price, setprice] = useState('');
-    const [qty, setqty] = useState('');
-    const [date, setdate] = useState('');
     const [msg, setmsg] = useState('');
-
-
-
-    const getdata = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Partsin/get_parts`,
-            responseType: 'json'
-        }).then(function (response) {
-            setparts(response.data.list)
-            // console.log(response.data.list)
-
-        });
-    }
-
-    const getpartsName = () => {
-        axios({
-            method: 'get',
-            url: `${API_URL}/Partsin/get_partsName`,
-            responseType: 'json'
-        }).then(function (response) {
-            setpartsName(response.data.Namelist)
-            // console.log(response.data.Namelist);
-        });
-    }
-    useEffect(() => {
-        getdata();
-        getpartsName();
-    }, []);
-
-
-    const save = () => {
-
-        axios.post(`${API_URL}/Partsin/get_stock_in`, {
-
-            parts_id: id,
-            price: price,
-            qty: qty,
-            purchase_date: date
-
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg);
-            setid('');
-            setprice('');
-            setqty('');
-            setdate('');
-            getdata();
-            // console.log(data);
-        })
-    }
-
-    const editParts = (id) => {
-        navigate('/editPartsin/' + id);
-
-    }
-
-    const deleteParts = (d) => {
-        axios.post(`${API_URL}/Partsin/deleteGet_stock_in`, {
-            id: d
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': localStorage.getItem('token')
-            }
-        }).then(function (response) {
-            let data = response.data;
-            setmsg(data.msg);
-            getdata();
-        })
-    }
-
-
-    // const deleteuser = (id) => {
-    //     axios.post(`${API_URL}/User/deleteuser`, {
-    //         id: id
-    //     }, {
-    //         headers: {
-    //             'Content-Type': 'application/json',
-    //             'Authorization': localStorage.getItem('token')
-    //         }
-    //     }).then(function (response) {
-    //         let data = response.data;
-    //         setmsg(data.msg)
-    //         getdata()
-    //     })
-    // }
-
+    const navigate = useNavigate();
+    const parts = useOptions('/parts', setmsg);
+    const list = useList('/part-stock-ins', setmsg);
+    const form = useForm('/part-stock-ins',
+        { part_id: '', price: '', qty: '', purchase_date: '' },
+        { notify: setmsg, onSaved: list.reload },
+    );
 
     return (
         <div className="hold-transition sidebar-mini">
@@ -144,16 +47,15 @@ const Parts_stock_in = () => {
                                             <h4 className='m-0'>{msg}</h4>
                                         </div>
                                         <div className="card-body">
-                                            {/* <h4>{msg}</h4> */}
                                             <table className='table table-bordered'>
                                                 <tbody>
                                                     <tr>
 
                                                         <th>Select item</th>
                                                         <td>
-                                                            <select className="form-control" onChange={(e) => setid(e.target.value)} value={id}>
+                                                            <select {...form.field('part_id')} className="form-control">
                                                                 <option value="">Select Parts</option>
-                                                                {partsName.map((d, i) =>
+                                                                {parts.map((d, i) =>
                                                                     <option value={`${d.id}`} key={i}>{d.name}</option>
                                                                 )}
                                                             </select>
@@ -161,18 +63,18 @@ const Parts_stock_in = () => {
                                                     </tr>
                                                     <tr>
                                                         <th>Price</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setprice(e.target.value)} value={price} /></td>
+                                                        <td><input {...form.field('price')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Quantity</th>
-                                                        <td><input type='text' className='form-control' onChange={(e) => setqty(e.target.value)} value={qty} /></td>
+                                                        <td><input {...form.field('qty')} type='text' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
                                                         <th>Date</th>
-                                                        <td><input type='date' className='form-control' onChange={(e) => setdate(e.target.value)} value={date} /></td>
+                                                        <td><input {...form.field('purchase_date')} type='date' className='form-control' /></td>
                                                     </tr>
                                                     <tr>
-                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={save} /></td>
+                                                        <td colSpan={2}><input type='submit' className='btn btn-block btn-primary' value="Save" onClick={form.save} /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -199,21 +101,22 @@ const Parts_stock_in = () => {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {parts.map((d, i) =>
+                                                    {list.rows.map((d, i) =>
                                                         <tr key={i}>
-                                                            <td>{i + 1}</td>
-                                                            <td>{d.name}</td>
+                                                            <td>{list.first + i}</td>
+                                                            <td>{d.part_name}</td>
                                                             <td>{d.price}</td>
                                                             <td>{d.qty}</td>
                                                             <td>{d.purchase_date}</td>
                                                             <td>
-                                                                <button onClick={() => editParts(d.id)} className='btn btn-primary'>Edit</button>
-                                                                <button onClick={() => deleteParts(d.id)} className='btn btn-danger'>Delete</button>
+                                                                <button onClick={() => navigate(`/editPartsin/${d.id}`)} className='btn btn-primary'>Edit</button>
+                                                                <button onClick={() => list.remove(d.id)} className='btn btn-danger'>Delete</button>
                                                             </td>
                                                         </tr>
                                                     )}
                                                 </tbody>
-                                            </table>
+</table>
+<Pager {...list.pager} />
 
                                         </div>
                                     </div>

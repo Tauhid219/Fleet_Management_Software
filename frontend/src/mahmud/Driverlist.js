@@ -1,45 +1,15 @@
-import axios, { Axios } from 'axios';
-import { API_URL } from '../api';
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Footer from '../Footer'
-import Menu from '../Menu'
+import Menu from '../Menu';
+import Footer from '../Footer';
+import { useList } from '../hooks';
 
 export default function Driverlist() {
-    const [data, setList] = useState([]);
     const [msg, setmsg] = useState('');
-    const navigate=useNavigate();
-    const getdata=()=>{
-        axios({
-            method: 'get',
-            url: `${API_URL}/Driver_controller`,
-            responseType: 'json'
-          }).then(function (response) {
-                setList(response.data.list)
-            });
-    }
-    useEffect(() => {
-        getdata()
-    }, []);
-  const deletedriver=(id)=>{
+    const navigate = useNavigate();
+    const list = useList('/drivers', setmsg);
 
-    axios.post(`${API_URL}/Driver_controller/deletedriver`,{
-      id:id
-    },{
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization':localStorage.getItem('token')
-      }
-    }).then(function(response){
-      let data=response.data;
-      setmsg(data.msg)
-      getdata()
-    })
-  }
-  const editdriver=(id)=>{
-    navigate('/editdriver/'+id)
-  }
-  return (
+    return (
     <div className="hold-transition sidebar-mini">
     <div className="wrapper">
     <Menu/>
@@ -69,6 +39,7 @@ export default function Driverlist() {
                 <h5 className="m-0">derivers List</h5>
               </div>
               <div className="card-body">
+                {msg && <h4>{msg}</h4>}
                 <table className="table table-bordered">
                     <thead>
                         <tr>
@@ -86,9 +57,9 @@ export default function Driverlist() {
                         </tr>
                     </thead>
                     <tbody>
-                    {data.map((d,i)=>
+                    {list.rows.map((d,i)=>
                         <tr key={i}>
-                            <td>{i+1}</td>
+                            <td>{list.first + i}</td>
                             <td>{d.name}</td>
                             <td>{d.phone}</td>
                             <td>{d.age}</td>
@@ -98,10 +69,9 @@ export default function Driverlist() {
                             <td>{d.experience}</td>
                             <td>{d.joining_date}</td>
                             <td>{d.reference}</td>
-                            {/* <td><img src="" width="100" height="80"/></td> */}
                             <td>
-                            <button onClick={()=>editdriver(d.admin_id)} className="btn btn-primary ">Edit</button>
-                            <button onClick={()=>deletedriver(d.admin_id)}  className="btn btn-danger">Delete</button>
+                            <button onClick={()=>navigate(`/editdriver/${d.id}`)} className="btn btn-primary ">Edit</button>
+                            <button onClick={()=>list.remove(d.id)}  className="btn btn-danger">Delete</button>
                             </td>
                         </tr>
                         )}

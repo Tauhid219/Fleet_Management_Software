@@ -1,6 +1,5 @@
 import React,{useState,useEffect} from 'react';
-import axios from 'axios';
-import { API_URL } from './api';
+import { api, errorText } from './api';
 import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
@@ -8,23 +7,14 @@ const Login = () => {
      const [pass, setpass] = useState('');
      const [error, seterror] = useState('Sign in to start your session');
      const navigate=useNavigate();
-     const login=()=>{
-        axios.post(`${API_URL}/Login`, {
-        email: mail,
-        password: pass
-      },{
-        headers: {
-          'Content-Type': 'application/json'
+     const login = async () => {
+        try {
+            const { data } = await api.post('/login', { email: mail, password: pass });
+            localStorage.setItem('token', data.token);
+            navigate('/dashboard');
+        } catch (e) {
+            seterror(errorText(e));
         }
-      }).then(function (response) {
-        let data=response.data;
-        if(data.status==true){
-          localStorage.setItem('token',data.token)
-          navigate("/dashboard");
-        }else{
-          seterror(data.msg || 'Something went wrong!')
-        }
-      })
      }
      useEffect(() => {
         let token=localStorage.getItem('token')
